@@ -1,6 +1,6 @@
 # We Worthit — Supabase Schema Notes (Optional Future Enhancements)
 
-This document captures lightweight, non-breaking schema extensions already stubbed in [`index.html`](./index.html) so future features (price history snapshots, coupon codes, deal expiry, and EarnKaro Profit Links) drop in cleanly.
+This document captures lightweight, non-breaking schema extensions already stubbed in [`index.html`](./index.html) so future features (price history snapshots, coupon codes, deal expiry, and EarnKaro Profit Links) drop in cleanly. Runnable idempotent SQL lives in [`supabase/schema_stub.sql`](./supabase/schema_stub.sql).
 
 ## 1. Deep-Link Convention
 

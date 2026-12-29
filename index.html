@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>We Worthit — Smart Deals &amp; AI Product Finder</title>
+  <title>We Worthit — Smart Deals &amp; Price Comparison Storefront</title>
+  <meta name="description" content="Compare real prices across Amazon, Flipkart, and Meesho with verified price history, discount filters, coupons, and saved Deal Bag on We Worthit." />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,6 +48,15 @@
       background: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(4px);
     }
+    .drawer-panel {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-closed {
+      transform: translateX(100%);
+    }
+    .drawer-open {
+      transform: translateX(0);
+    }
     .deal-highlight {
       border-color: #059669 !important;
       box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28), 0 18px 34px -10px rgba(5, 150, 105, 0.28) !important;
@@ -58,6 +68,15 @@
     }
     .deal-card:focus {
       outline: none;
+    }
+    .sparkline-dot {
+      transition: r 0.15s ease;
+    }
+    .sparkline-dot:hover {
+      r: 5;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
@@ -103,11 +122,22 @@
           id="savedFilterBtn"
           type="button"
           class="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-          aria-label="View saved deals"
-          title="Saved Deals"
+          aria-label="Filter saved wishlist"
+          title="Saved Wishlist"
         >
           <i data-lucide="heart" class="w-4 h-4"></i>
-          <span id="savedCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          <span id="savedCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
+        </button>
+
+        <button
+          id="openBagBtn"
+          type="button"
+          class="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-emerald-700 transition cursor-pointer"
+          aria-label="Open Deal Bag"
+          title="Deal Bag"
+        >
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+          <span id="bagCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
         </button>
 
         <a
@@ -184,24 +214,49 @@
     <!-- Category Tabs & Toolbar -->
     <section class="max-w-6xl mx-auto px-4 pt-6 pb-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <!-- Tabs -->
+        <!-- Category Tabs -->
         <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           <!-- Populated by JS -->
         </div>
 
         <!-- Sort + Result count -->
         <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-          <span id="resultsCount" class="text-xs font-medium text-slate-500">6 deals</span>
+          <span id="resultsCount" class="text-xs font-semibold text-slate-500 tabular-nums">6 deals</span>
           <select
             id="sortSelect"
             aria-label="Sort deals"
             class="text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-emerald-500 cursor-pointer"
           >
             <option value="featured">Sort: Featured</option>
-            <option value="price-asc">Price: Low to High</option>
+            <option value="drop">Biggest Real Price Drop (₹)</option>
+            <option value="price-asc">Lowest Price</option>
+            <option value="discount">Highest Discount %</option>
             <option value="price-desc">Price: High to Low</option>
-            <option value="discount">Biggest Discount</option>
           </select>
+        </div>
+      </div>
+
+      <!-- Secondary Filter Bar: Store Filters + Discount-Tier Pills -->
+      <div class="mt-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-200/70">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mr-1 shrink-0">Store</span>
+          <div id="storeFilterPills" class="flex items-center gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mr-1 shrink-0">Off</span>
+          <div id="discountFilterPills" class="flex items-center gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+          <button
+            id="clearAllFiltersBtn"
+            type="button"
+            class="hidden ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition whitespace-nowrap cursor-pointer shrink-0"
+          >
+            <i data-lucide="x" class="w-3 h-3"></i>
+            <span>Clear</span>
+          </button>
         </div>
       </div>
 
@@ -394,7 +449,7 @@
       <div>
         <div class="font-bold text-white text-sm">We Worthit</div>
         <p class="text-xs text-slate-400 mt-1 max-w-md">
-          Prices and availability change frequently. As an Amazon Associate (<code>worthit07e-21</code>), we may earn a small commission from qualifying purchases at no extra cost to you.
+          #Ad • Prices and availability change frequently. As an Amazon Associate (<code>worthit07e-21</code>), we may earn a small commission from qualifying purchases at no extra cost to you.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -412,45 +467,57 @@
 
   <!-- Deal Detail / Deep-Link Spotlight Modal -->
   <div id="dealModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden max-h-[92vh] flex flex-col">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <span id="dealModalStoreBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm">Store</span>
           <span id="dealModalCategory" class="text-xs font-semibold text-emerald-700 truncate">Category</span>
+          <span id="dealModalStockBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border"></span>
         </div>
         <button id="closeDealModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0" aria-label="Close deal details">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="overflow-y-auto">
-        <div id="dealModalMedia" class="relative aspect-[16/10] bg-slate-100 overflow-hidden"></div>
+      <div class="overflow-y-auto flex-1">
+        <div id="dealModalMedia" class="relative w-full h-44 sm:h-52 shrink-0 bg-slate-100 overflow-hidden"></div>
 
         <div class="p-5 space-y-4">
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
               <span id="dealModalDiscount" class="hidden inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold"></span>
+              <span id="dealModalDropChip" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold tabular-nums"></span>
               <span id="dealModalBadge" class="hidden inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[10px] font-semibold"></span>
             </div>
             <h2 id="dealModalTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h2>
             <p id="dealModalNote" class="text-sm text-slate-600 mt-1"></p>
+            <div id="dealModalMobileMeta" class="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+              <span id="dealModalStockInline" class="inline-flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border"></span>
+              <span id="dealModalLastChecked" class="inline-flex items-center gap-1"></span>
+            </div>
           </div>
 
-          <div class="flex items-end justify-between gap-3 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-end justify-between gap-3 pt-3 border-t border-slate-100">
             <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Deal Price</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Best Verified Price</div>
               <div class="flex items-baseline gap-2.5 mt-0.5">
-                <span id="dealModalPrice" class="text-2xl font-extrabold text-slate-900 leading-none"></span>
-                <span id="dealModalMrp" class="hidden text-sm text-slate-400 line-through"></span>
+                <span id="dealModalPrice" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-none tabular-nums"></span>
+                <span id="dealModalMrp" class="hidden text-sm text-slate-400 line-through tabular-nums"></span>
               </div>
             </div>
-            <button id="dealModalSaveBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
-              <i data-lucide="heart" class="w-4 h-4"></i>
-              <span>Save</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button id="dealModalSaveBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                <i data-lucide="heart" class="w-4 h-4"></i>
+                <span>Save</span>
+              </button>
+              <button id="dealModalBagBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition cursor-pointer">
+                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                <span>Add to Bag</span>
+              </button>
+            </div>
           </div>
 
-          <!-- Optional Coupon Code Stub (shown only when deal.couponCode is present) -->
+          <!-- Optional Coupon Code Row -->
           <div id="dealModalCouponRow" class="hidden rounded-xl bg-emerald-50 border border-dashed border-emerald-300 px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Coupon Code</div>
@@ -464,14 +531,30 @@
             </button>
           </div>
 
-          <!-- Optional Price History Stub (populated once public.price_history snapshots exist) -->
-          <div id="dealModalHistoryRow" class="hidden rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 mb-1.5">Price History Snapshots</div>
-            <div id="dealModalHistoryList" class="space-y-1 text-xs text-slate-700"></div>
+          <!-- Multi-Store Price Comparison Table -->
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
+            <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600">Compare Prices Across Stores</span>
+              <span class="text-[10px] font-medium text-slate-400">All outbound links tagged • #Ad</span>
+            </div>
+            <div id="dealModalCompareList" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Price History Sparkline & Snapshots -->
+          <div id="dealModalHistoryRow" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600">Price History</span>
+              <span id="dealModalHistoryMeta" class="text-[10px] font-medium text-slate-500"></span>
+            </div>
+            <div id="dealModalSparkline"></div>
+            <div id="dealModalHistoryStats" class="hidden mt-2.5 grid grid-cols-3 gap-2 text-center"></div>
+            <div id="dealModalHistoryList" class="hidden mt-2.5 pt-2.5 border-t border-slate-200/80 space-y-1 text-xs text-slate-700"></div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <a id="dealModalPrimaryCta" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-sm font-bold transition">
+            <a id="dealModalPrimaryCta" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[170px] inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-sm font-bold transition">
               <span id="dealModalPrimaryCtaLabel">Check Price</span>
               <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </a>
@@ -485,12 +568,76 @@
             </button>
           </div>
           <p class="text-[11px] text-slate-400">
-            Prices &amp; availability change frequently. Amazon links include affiliate tag <code>worthit07e-21</code>.
+            #Ad • Prices &amp; availability change frequently. Amazon links include affiliate tag <code>worthit07e-21</code>.
           </p>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- Slide-Over Deal Bag & Wishlist Drawer -->
+  <div id="bagDrawerBackdrop" class="hidden fixed inset-0 z-50 modal-backdrop" aria-hidden="true"></div>
+  <aside
+    id="bagDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Deal Bag and Saved Wishlist"
+    class="drawer-panel drawer-closed fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col"
+  >
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-sm font-extrabold text-slate-900 leading-tight">Deal Bag &amp; Wishlist</h2>
+          <p class="text-[11px] text-slate-500">Outbound links • #Ad • tag: <code>worthit07e-21</code></p>
+        </div>
+      </div>
+      <button id="closeBagDrawerBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Close Deal Bag">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Tabs inside Drawer -->
+    <div class="px-5 pt-3 pb-2 border-b border-slate-100 flex items-center gap-2 shrink-0">
+      <button id="drawerTabBag" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+        Deal Bag (<span id="drawerBagCount" class="tabular-nums">0</span>)
+      </button>
+      <button id="drawerTabSaved" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+        Wishlist (<span id="drawerSavedCount" class="tabular-nums">0</span>)
+      </button>
+    </div>
+
+    <!-- Drawer Items -->
+    <div id="bagDrawerList" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Drawer Footer Summary -->
+    <div id="bagDrawerFooter" class="px-5 py-4 border-t border-slate-200 bg-slate-50 shrink-0 space-y-3">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-500 font-medium">Estimated Total</span>
+        <span id="bagDrawerTotal" class="text-base font-extrabold text-slate-900 tabular-nums">₹0</span>
+      </div>
+      <div id="bagDrawerSavingsRow" class="hidden flex items-center justify-between text-[11px]">
+        <span class="text-emerald-700 font-semibold">Estimated Savings vs MRP</span>
+        <span id="bagDrawerSavings" class="font-bold text-emerald-700 tabular-nums">₹0</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="copyBagLinksBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition cursor-pointer">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copy All Links</span>
+        </button>
+        <button id="clearBagBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 text-xs font-semibold transition cursor-pointer">
+          Clear
+        </button>
+      </div>
+      <p class="text-[10px] text-slate-400 leading-relaxed">
+        #Ad • Links open directly on Amazon.in (<code>worthit07e-21</code>), Flipkart, or Meesho with tracking params preserved. Prices may change.
+      </p>
+    </div>
+  </aside>
 
   <!-- Supabase Config Modal -->
   <div id="configModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
@@ -613,13 +760,22 @@
 
     const STORAGE_KEY = 'we_worthit_config_v1';
     const SAVED_KEY = 'we_worthit_saved_v1';
+    const BAG_KEY = 'we_worthit_bag_v1';
 
     const CATEGORIES = [
       { id: 'all', label: 'All Deals', icon: 'layout-grid' },
       { id: 'Trending Gadgets', label: 'Trending Gadgets', icon: 'flame' },
       { id: 'Home & Kitchen', label: 'Home & Kitchen', icon: 'home' },
       { id: 'Electronics', label: 'Electronics', icon: 'cpu' },
+      { id: 'General', label: 'Everyday Picks', icon: 'tag' },
       { id: 'under999', label: 'Under ₹999', icon: 'indian-rupee' }
+    ];
+
+    const DISCOUNT_TIERS = [
+      { value: 0, label: 'Any' },
+      { value: 30, label: '30%+' },
+      { value: 50, label: '50%+' },
+      { value: 60, label: '60%+' }
     ];
 
     /* Starter Demo Deals (clearly labeled as demo until Supabase is connected) */
@@ -698,6 +854,107 @@
       }
     ];
 
+    /* Demo-only enrichment (never applied to live Supabase rows) */
+    const DEMO_EXTRAS = {
+      'demo-geyser-1': {
+        stockStatus: 'in_stock',
+        lastCheckedAt: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
+        couponCode: 'WORTH150',
+        couponNote: 'Extra ₹150 off prepaid (demo)',
+        flipkartPrice: 2899,
+        flipkartUrl: 'https://www.flipkart.com/search?q=instant+electric+water+geyser+3L',
+        priceHistory: [
+          { price: 3499, mrp: 4999, store: 'Amazon', recorded_at: '2026-12-02T10:00:00Z' },
+          { price: 3199, mrp: 4999, store: 'Amazon', recorded_at: '2026-12-09T10:00:00Z' },
+          { price: 3299, mrp: 4999, store: 'Flipkart', recorded_at: '2026-12-16T10:00:00Z' },
+          { price: 2899, mrp: 4999, store: 'Amazon', recorded_at: '2026-12-23T10:00:00Z' },
+          { price: 2699, mrp: 4999, store: 'Amazon', recorded_at: '2026-12-29T08:00:00Z' }
+        ]
+      },
+      'demo-earbuds-2': {
+        stockStatus: 'in_stock',
+        lastCheckedAt: new Date(Date.now() - 90 * 60 * 1000).toISOString(),
+        amazonPrice: 999,
+        priceHistory: [
+          { price: 899, mrp: 2499, store: 'Flipkart', recorded_at: '2026-12-28T10:00:00Z' }
+        ]
+      },
+      'demo-led-3': {
+        stockStatus: 'in_stock',
+        lastCheckedAt: new Date(Date.now() - 3 * 3600 * 1000).toISOString(),
+        priceHistory: []
+      },
+      'demo-chopper-4': {
+        stockStatus: 'in_stock',
+        lastCheckedAt: new Date(Date.now() - 40 * 60 * 1000).toISOString(),
+        flipkartPrice: 629,
+        priceHistory: [
+          { price: 799, mrp: 1299, store: 'Amazon', recorded_at: '2026-12-10T10:00:00Z' },
+          { price: 699, mrp: 1299, store: 'Amazon', recorded_at: '2026-12-18T10:00:00Z' },
+          { price: 649, mrp: 1299, store: 'Amazon', recorded_at: '2026-12-24T10:00:00Z' },
+          { price: 549, mrp: 1299, store: 'Amazon', recorded_at: '2026-12-29T09:00:00Z' }
+        ]
+      },
+      'demo-stand-5': {
+        stockStatus: 'check_live',
+        lastCheckedAt: new Date(Date.now() - 5 * 3600 * 1000).toISOString(),
+        priceHistory: []
+      },
+      'demo-neckfan-6': {
+        stockStatus: 'in_stock',
+        lastCheckedAt: new Date(Date.now() - 2 * 3600 * 1000).toISOString(),
+        priceHistory: [
+          { price: 1499, mrp: 2299, store: 'Flipkart', recorded_at: '2026-12-14T10:00:00Z' },
+          { price: 1299, mrp: 2299, store: 'Flipkart', recorded_at: '2026-12-21T10:00:00Z' },
+          { price: 1199, mrp: 2299, store: 'Flipkart', recorded_at: '2026-12-29T07:00:00Z' }
+        ]
+      }
+    };
+
+    function buildDemoDeals() {
+      return DEMO_DEALS.map((d) => {
+        const extra = DEMO_EXTRAS[d.id] || {};
+        const primaryUrl = appendUtmParams(d.url);
+        const amzFallback = d.store === 'Amazon'
+          ? primaryUrl
+          : appendUtmParams(buildAmazonTaggedUrl(d.title));
+        const storeOffers = [];
+        if (d.store === 'Amazon') {
+          storeOffers.push({ store: 'Amazon', price: d.price, url: primaryUrl, isSearch: primaryUrl.includes('/s?') });
+        } else if (extra.amazonPrice > 0) {
+          storeOffers.push({ store: 'Amazon', price: extra.amazonPrice, url: amzFallback, isSearch: true });
+        }
+        if (d.store === 'Flipkart') {
+          storeOffers.push({ store: 'Flipkart', price: d.price, url: primaryUrl, isSearch: primaryUrl.includes('/search') });
+        } else if (extra.flipkartPrice > 0) {
+          storeOffers.push({
+            store: 'Flipkart',
+            price: extra.flipkartPrice,
+            url: appendUtmParams(extra.flipkartUrl || buildFlipkartUrl(d.title)),
+            isSearch: true
+          });
+        }
+        if (d.store === 'Meesho') {
+          storeOffers.push({ store: 'Meesho', price: d.price, url: primaryUrl, isSearch: primaryUrl.includes('/search') });
+        }
+        if (storeOffers.length === 0) {
+          storeOffers.push({ store: d.store, price: d.price, url: primaryUrl, isSearch: primaryUrl.includes('/s?') });
+        }
+        return {
+          ...d,
+          url: primaryUrl,
+          amazonUrl: amzFallback,
+          storeOffers,
+          stockStatus: extra.stockStatus || 'check_live',
+          lastCheckedAt: extra.lastCheckedAt || '',
+          couponCode: extra.couponCode || '',
+          couponNote: extra.couponNote || '',
+          priceHistory: normalizePriceHistory(extra.priceHistory || []),
+          isDemo: true
+        };
+      });
+    }
+
     /* Runtime State */
     const initialDealParam = (() => {
       try {
@@ -709,13 +966,19 @@
 
     const state = {
       config: loadConfig(),
-      deals: [...DEMO_DEALS],
+      deals: [],
       isLive: false,
       activeCategory: 'all',
+      activeStore: 'all',
+      minDiscount: 0,
       searchQuery: '',
       sortBy: 'featured',
       savedIds: loadSavedIds(),
+      bagIds: loadBagIds(),
       showSavedOnly: false,
+      drawerOpen: false,
+      drawerTab: 'bag',
+      historyCache: new Map(),
       pendingDeepLinkId: initialDealParam,
       highlightedDealId: '',
       missingDealId: '',
@@ -762,6 +1025,20 @@
       } catch (e) {}
     }
 
+    function loadBagIds() {
+      try {
+        const raw = localStorage.getItem(BAG_KEY);
+        if (raw) return new Set(JSON.parse(raw));
+      } catch (e) {}
+      return new Set();
+    }
+
+    function persistBagIds() {
+      try {
+        localStorage.setItem(BAG_KEY, JSON.stringify(Array.from(state.bagIds)));
+      } catch (e) {}
+    }
+
     /* Formatting & Link Builders */
     function formatINR(num) {
       const n = Number(num);
@@ -782,6 +1059,19 @@
       if (/^https?:\/\//i.test(s)) return s;
       if (s.startsWith('//')) return `https:${s}`;
       return '';
+    }
+
+    function appendUtmParams(rawUrl, source = 'telegram', medium = 'affordzone') {
+      const cleaned = cleanHttpUrl(rawUrl);
+      if (!cleaned) return '';
+      try {
+        const u = new URL(cleaned);
+        if (source && !u.searchParams.has('utm_source')) u.searchParams.set('utm_source', source);
+        if (medium && !u.searchParams.has('utm_medium')) u.searchParams.set('utm_medium', medium);
+        return u.toString();
+      } catch (e) {
+        return cleaned;
+      }
     }
 
     function normalizeImageUrl(raw) {
@@ -806,7 +1096,7 @@
     function buildAmazonTaggedUrl(query) {
       const tag = (state.config.AMAZON_TAG || 'worthit07e-21').trim();
       const q = encodeURIComponent((query || 'trending gadgets').trim());
-      return `https://www.amazon.in/s?k=${q}&tag=${encodeURIComponent(tag)}`;
+      return appendUtmParams(`https://www.amazon.in/s?k=${q}&tag=${encodeURIComponent(tag)}`);
     }
 
     function enforceAmazonInTag(rawUrl, title) {
@@ -824,10 +1114,10 @@
           if (host === 'amazon.in') u.hostname = 'www.amazon.in';
           const dpMatch = u.pathname.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?:[/?#]|$)/i);
           if (dpMatch) {
-            return `https://www.amazon.in/dp/${dpMatch[1].toUpperCase()}?tag=${encodeURIComponent(tag)}`;
+            return appendUtmParams(`https://www.amazon.in/dp/${dpMatch[1].toUpperCase()}?tag=${encodeURIComponent(tag)}`);
           }
           u.searchParams.set('tag', tag);
-          return u.toString();
+          return appendUtmParams(u.toString());
         }
       } catch (e) {}
       // Non-amazon.in (e.g. amazon.com) or invalid URL falls back to tagged amazon.in search
@@ -836,12 +1126,12 @@
 
     function buildFlipkartUrl(query) {
       const q = encodeURIComponent((query || 'trending gadgets').trim());
-      return `https://www.flipkart.com/search?q=${q}`;
+      return appendUtmParams(`https://www.flipkart.com/search?q=${q}`);
     }
 
     function buildMeeshoUrl(query) {
       const q = encodeURIComponent((query || 'trending gadgets').trim());
-      return `https://www.meesho.com/search?q=${q}`;
+      return appendUtmParams(`https://www.meesho.com/search?q=${q}`);
     }
 
     function buildStoreFallbackUrl(store, title) {
@@ -879,7 +1169,7 @@
       const url = new URL(window.location.href);
       url.searchParams.set('deal', dealId);
       url.hash = '';
-      return url.toString();
+      return appendUtmParams(url.toString());
     }
 
     function normalizeStore(raw) {
@@ -964,19 +1254,61 @@
     }
 
     /* Future Schema Stub: optional price_history snapshots & coupon_code
-       See SCHEMA_NOTES.md for the proposed public.price_history table and
-       optional deals.coupon_code / coupon_note / earnkaro_url columns. */
+       See SCHEMA_NOTES.md & supabase/schema_stub.sql for public.price_history
+       and optional deals.coupon_code / coupon_note / earnkaro_url columns. */
     function normalizePriceHistory(raw) {
       if (!Array.isArray(raw)) return [];
-      return raw
+      const cleaned = raw
         .filter((pt) => pt && positiveNum(pt.price) > 0)
         .map((pt) => ({
           price: positiveNum(pt.price),
           mrp: positiveNum(pt.mrp),
           store: normalizeStore(pt.store || ''),
           recorded_at: String(pt.recorded_at || pt.created_at || '')
-        }))
-        .slice(0, 6);
+        }));
+      cleaned.sort((a, b) => {
+        const ta = Date.parse(a.recorded_at);
+        const tb = Date.parse(b.recorded_at);
+        if (Number.isFinite(ta) && Number.isFinite(tb)) return ta - tb;
+        return 0;
+      });
+      return cleaned.slice(-30);
+    }
+
+    function getRealPriceDrop(deal) {
+      const current = positiveNum(deal && deal.price);
+      const mrp = positiveNum(deal && deal.mrp);
+      const hist = Array.isArray(deal && deal.priceHistory) ? deal.priceHistory : [];
+      if (hist.length >= 2 && current > 0) {
+        const peak = Math.max(...hist.map((pt) => positiveNum(pt.price)));
+        if (peak > current) {
+          return {
+            amount: Math.round(peak - current),
+            peak: Math.round(peak),
+            pct: Math.round(((peak - current) / peak) * 100),
+            source: 'history'
+          };
+        }
+      }
+      if (mrp > current && current > 0) {
+        return {
+          amount: Math.round(mrp - current),
+          peak: Math.round(mrp),
+          pct: Math.round(((mrp - current) / mrp) * 100),
+          source: 'mrp'
+        };
+      }
+      return { amount: 0, peak: 0, pct: 0, source: 'none' };
+    }
+
+    function inferStockStatus(row) {
+      if (typeof row.in_stock === 'boolean') return row.in_stock ? 'in_stock' : 'out_of_stock';
+      const s = String(row.stock_status || row.availability || '').trim().toLowerCase();
+      if (!s) return 'check_live';
+      if (s.includes('out') || s.includes('sold') || s.includes('unavailable')) return 'out_of_stock';
+      if (s.includes('low') || s.includes('few') || s.includes('limited')) return 'low_stock';
+      if (s.includes('in') || s.includes('avail')) return 'in_stock';
+      return 'check_live';
     }
 
     /* Supabase Row Normalization (supports multi-store & generic schemas) */
@@ -1018,7 +1350,7 @@
         price = otherPrice;
         url = earnKaroUrl || rawOtherUrl || buildStoreFallbackUrl(store, title);
       } else {
-        const declaredStore = normalizeStore(row.store || row.platform || row.source || '');
+        const declaredStore = normalizeStore(row.primary_store || row.store || row.platform || row.source || '');
         const inferredStore =
           declaredStore !== 'We Worthit'
             ? declaredStore
@@ -1029,7 +1361,7 @@
               'We Worthit';
 
         store = inferredStore;
-        price = genericPrice;
+        price = genericPrice || (store === 'Flipkart' ? flipkartPrice : store !== 'Amazon' ? otherPrice : 0);
 
         if (store === 'Flipkart') {
           url = earnKaroUrl || rawFlipkartUrl || (detectStoreFromUrl(rawGenericUrl) === 'Flipkart' ? rawGenericUrl : '') || buildFlipkartUrl(title);
@@ -1043,6 +1375,34 @@
         }
       }
 
+      // Build multi-store offer list strictly from real recorded prices/URLs
+      const storeOffers = [];
+      const seenStores = new Set();
+      if (amazonPrice > 0) {
+        const u = appendUtmParams(amazonUrl);
+        storeOffers.push({ store: 'Amazon', price: amazonPrice, url: u, isSearch: u.includes('/s?') });
+        seenStores.add('Amazon');
+      }
+      if (flipkartPrice > 0) {
+        const fkU = appendUtmParams(earnKaroUrl && store === 'Flipkart' ? earnKaroUrl : (rawFlipkartUrl || buildFlipkartUrl(title)));
+        storeOffers.push({ store: 'Flipkart', price: flipkartPrice, url: fkU, isSearch: !rawFlipkartUrl });
+        seenStores.add('Flipkart');
+      }
+      if (otherPrice > 0) {
+        const otherStoreLabel = normalizeStore(rawOtherName || detectStoreFromUrl(rawOtherUrl) || 'Partner Store');
+        if (!seenStores.has(otherStoreLabel)) {
+          const otU = appendUtmParams(earnKaroUrl && store === otherStoreLabel ? earnKaroUrl : (rawOtherUrl || buildStoreFallbackUrl(otherStoreLabel, title)));
+          storeOffers.push({ store: otherStoreLabel, price: otherPrice, url: otU, isSearch: !rawOtherUrl });
+          seenStores.add(otherStoreLabel);
+        }
+      }
+      if (storeOffers.length === 0) {
+        const fallbackOfferUrl = appendUtmParams(url);
+        storeOffers.push({ store, price: Number.isFinite(price) ? price : 0, url: fallbackOfferUrl, isSearch: fallbackOfferUrl.includes('/s?') || fallbackOfferUrl.includes('/search') });
+      }
+      storeOffers.sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
+
+      // Keep primary price/store aligned with lowest verified recorded offer when multiple exist
       const safeImg = normalizeImageUrl(row.image_url || row.image || row.thumbnail);
       const couponCode = String(row.coupon_code || row.coupon || row.promo_code || '').trim();
       const couponNote = String(row.coupon_note || '').trim();
@@ -1054,16 +1414,33 @@
         price: Number.isFinite(price) ? price : 0,
         mrp: Number.isFinite(mrp) ? mrp : 0,
         store,
-        category: row.category || 'Trending Gadgets',
+        category: String(row.category || 'General').trim(),
         badge: row.badge || (row.best_deal ? 'Best Deal' : ''),
         image: safeImg,
-        url,
-        amazonUrl,
-        earnKaroUrl,
+        url: appendUtmParams(url),
+        amazonUrl: appendUtmParams(amazonUrl),
+        earnKaroUrl: appendUtmParams(earnKaroUrl),
+        storeOffers,
+        stockStatus: inferStockStatus(row),
+        lastCheckedAt: String(row.last_checked_at || row.updated_at || row.created_at || ''),
         couponCode,
         couponNote,
-        priceHistory: normalizePriceHistory(row.price_history)
+        priceHistory: normalizePriceHistory(row.price_history),
+        isDemo: false
       };
+    }
+
+    function buildSupabaseHeaders(cfg) {
+      const key = (cfg.SUPABASE_ANON_KEY || '').trim();
+      const headers = {
+        apikey: key,
+        Accept: 'application/json'
+      };
+      // Only attach Bearer header for legacy JWT anon keys; sb_publishable_ keys use apikey header
+      if (key.startsWith('eyJ')) {
+        headers.Authorization = `Bearer ${key}`;
+      }
+      return headers;
     }
 
     async function fetchSupabaseDeals(cfg) {
@@ -1076,15 +1453,7 @@
         throw new Error('Supabase URL must start with https://');
       }
 
-      const headers = {
-        apikey: key,
-        Accept: 'application/json'
-      };
-      // Only attach Bearer header for legacy JWT anon keys; sb_publishable_ keys use apikey header
-      if (key.startsWith('eyJ')) {
-        headers.Authorization = `Bearer ${key}`;
-      }
-
+      const headers = buildSupabaseHeaders(cfg);
       const table = cfg.TABLE || 'deals';
       const primaryUrl = `${base}/rest/v1/${table}?select=*&status=eq.approved&order=created_at.desc`;
       let res = await fetch(primaryUrl, { headers });
@@ -1106,6 +1475,34 @@
       return data
         .filter((row) => row && !isBlockedTitle(row.title || row.name || row.product_name) && !isDealExpired(row))
         .map((row, idx) => normalizeSupabaseDeal(row, idx));
+    }
+
+    async function fetchDealPriceHistory(deal) {
+      if (!deal || deal.isDemo || !state.config.SUPABASE_URL || !state.config.SUPABASE_ANON_KEY) {
+        return Array.isArray(deal && deal.priceHistory) ? deal.priceHistory : [];
+      }
+      if (state.historyCache.has(deal.id)) {
+        return state.historyCache.get(deal.id);
+      }
+      const base = state.config.SUPABASE_URL.trim().replace(/\/+$/, '');
+      if (!base.startsWith('https://')) return deal.priceHistory || [];
+      try {
+        const endpoint = `${base}/rest/v1/price_history?deal_id=eq.${encodeURIComponent(deal.id)}&order=recorded_at.asc&limit=30`;
+        const res = await fetch(endpoint, { headers: buildSupabaseHeaders(state.config) });
+        if (!res.ok) {
+          state.historyCache.set(deal.id, deal.priceHistory || []);
+          return deal.priceHistory || [];
+        }
+        const rows = await res.json();
+        const normalized = normalizePriceHistory(rows);
+        const merged = normalized.length >= (deal.priceHistory || []).length ? normalized : deal.priceHistory;
+        state.historyCache.set(deal.id, merged);
+        deal.priceHistory = merged;
+        return merged;
+      } catch (e) {
+        state.historyCache.set(deal.id, deal.priceHistory || []);
+        return deal.priceHistory || [];
+      }
     }
 
     /* Toast Notification */
@@ -1146,6 +1543,16 @@
     }
 
     /* Filtering & Sorting */
+    function hasActiveFilters() {
+      return (
+        state.activeCategory !== 'all' ||
+        state.activeStore !== 'all' ||
+        state.minDiscount > 0 ||
+        state.showSavedOnly ||
+        state.searchQuery.trim().length > 0
+      );
+    }
+
     function getFilteredDeals() {
       const parsed = parseSearchQuery(state.searchQuery);
 
@@ -1156,6 +1563,18 @@
           if (!Number.isFinite(deal.price) || deal.price <= 0 || deal.price > 999) return false;
         } else if (state.activeCategory !== 'all') {
           if ((deal.category || '').toLowerCase() !== state.activeCategory.toLowerCase()) return false;
+        }
+
+        if (state.activeStore !== 'all') {
+          const offerStores = Array.isArray(deal.storeOffers) ? deal.storeOffers.map((o) => normalizeStore(o.store)) : [];
+          if (normalizeStore(deal.store) !== state.activeStore && !offerStores.includes(state.activeStore)) {
+            return false;
+          }
+        }
+
+        if (state.minDiscount > 0) {
+          const disc = getDiscountPct(deal.price, deal.mrp);
+          if (disc < state.minDiscount) return false;
         }
 
         if (parsed.maxPrice !== null) {
@@ -1170,7 +1589,15 @@
         return true;
       });
 
-      if (state.sortBy === 'price-asc') {
+      if (state.sortBy === 'drop') {
+        list.sort((a, b) => {
+          const da = getRealPriceDrop(a);
+          const db = getRealPriceDrop(b);
+          if (da.source === 'history' && db.source !== 'history') return -1;
+          if (db.source === 'history' && da.source !== 'history') return 1;
+          return db.amount - da.amount;
+        });
+      } else if (state.sortBy === 'price-asc') {
         list.sort((a, b) => (a.price || Infinity) - (b.price || Infinity));
       } else if (state.sortBy === 'price-desc') {
         list.sort((a, b) => (b.price || 0) - (a.price || 0));
@@ -1181,10 +1608,56 @@
       return { list, parsed };
     }
 
+    function getStockBadgeInfo(status) {
+      switch (status) {
+        case 'in_stock':
+          return { label: 'In Stock', dot: 'bg-emerald-500', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
+        case 'low_stock':
+          return { label: 'Low Stock', dot: 'bg-amber-500', cls: 'bg-amber-50 text-amber-800 border-amber-200' };
+        case 'out_of_stock':
+          return { label: 'Out of Stock', dot: 'bg-rose-500', cls: 'bg-rose-50 text-rose-800 border-rose-200' };
+        default:
+          return { label: 'Check Live Stock', dot: 'bg-slate-400', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+      }
+    }
+
+    function formatCheckedTime(iso) {
+      const ts = Date.parse(iso || '');
+      if (!Number.isFinite(ts)) return 'Live price check';
+      const diffMin = Math.max(0, Math.round((Date.now() - ts) / 60000));
+      if (diffMin < 1) return 'Checked just now';
+      if (diffMin < 60) return `Checked ${diffMin}m ago`;
+      const diffHr = Math.round(diffMin / 60);
+      if (diffHr < 24) return `Checked ${diffHr}h ago`;
+      const d = new Date(ts);
+      return `Checked ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`;
+    }
+
+    function getSafeHostname(rawUrl) {
+      try {
+        return new URL(rawUrl).hostname.replace(/^www\./, '');
+      } catch (e) {
+        return '';
+      }
+    }
+
     /* Renderers */
     function renderCategoryTabs() {
       const container = document.getElementById('categoryTabs');
-      container.innerHTML = CATEGORIES.map((cat) => {
+      const presentCats = new Set(state.deals.map((d) => String(d.category || '').trim()).filter(Boolean));
+      const dynamicTabs = [];
+      CATEGORIES.forEach((cat) => {
+        if (cat.id === 'all' || cat.id === 'under999' || presentCats.has(cat.id)) {
+          dynamicTabs.push(cat);
+        }
+      });
+      presentCats.forEach((catName) => {
+        if (!dynamicTabs.some((c) => c.id.toLowerCase() === catName.toLowerCase())) {
+          dynamicTabs.push({ id: catName, label: catName, icon: 'tag' });
+        }
+      });
+
+      container.innerHTML = dynamicTabs.map((cat) => {
         const active = !state.showSavedOnly && state.activeCategory === cat.id;
         return `
           <button
@@ -1201,6 +1674,76 @@
           </button>
         `;
       }).join('');
+    }
+
+    function renderStoreFilterPills() {
+      const container = document.getElementById('storeFilterPills');
+      if (!container) return;
+      const counts = new Map();
+      state.deals.forEach((deal) => {
+        const seen = new Set();
+        seen.add(normalizeStore(deal.store));
+        if (Array.isArray(deal.storeOffers)) {
+          deal.storeOffers.forEach((o) => seen.add(normalizeStore(o.store)));
+        }
+        seen.forEach((st) => {
+          if (st && st !== 'We Worthit') {
+            counts.set(st, (counts.get(st) || 0) + 1);
+          }
+        });
+      });
+
+      const pills = [{ id: 'all', label: 'All Stores', count: state.deals.length }];
+      ['Amazon', 'Flipkart', 'Meesho'].forEach((st) => {
+        if (counts.has(st)) pills.push({ id: st, label: st, count: counts.get(st) });
+      });
+      counts.forEach((cnt, st) => {
+        if (!pills.some((p) => p.id === st)) pills.push({ id: st, label: st, count: cnt });
+      });
+
+      container.innerHTML = pills.map((p) => {
+        const active = state.activeStore === p.id;
+        return `
+          <button
+            type="button"
+            data-store-filter="${escapeHtml(p.id)}"
+            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition cursor-pointer ${
+              active
+                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+            }"
+          >
+            <span>${escapeHtml(p.label)}</span>
+            <span class="tabular-nums text-[10px] ${active ? 'text-emerald-100' : 'text-slate-400'}">${p.count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderDiscountFilterPills() {
+      const container = document.getElementById('discountFilterPills');
+      if (!container) return;
+      container.innerHTML = DISCOUNT_TIERS.map((tier) => {
+        const active = state.minDiscount === tier.value;
+        return `
+          <button
+            type="button"
+            data-discount-tier="${tier.value}"
+            class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition cursor-pointer tabular-nums ${
+              active
+                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+            }"
+          >
+            ${escapeHtml(tier.label)}
+          </button>
+        `;
+      }).join('');
+
+      const clearBtn = document.getElementById('clearAllFiltersBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !hasActiveFilters());
+      }
     }
 
     function renderStatusUI() {
@@ -1238,6 +1781,16 @@
         savedBtn.className = 'relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-rose-300 bg-rose-50 text-rose-600 transition cursor-pointer';
       } else {
         savedBtn.className = 'relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+      }
+
+      const bagCountEl = document.getElementById('bagCount');
+      if (bagCountEl) {
+        if (state.bagIds.size > 0) {
+          bagCountEl.textContent = String(state.bagIds.size);
+          bagCountEl.classList.remove('hidden');
+        } else {
+          bagCountEl.classList.add('hidden');
+        }
       }
     }
 
@@ -1301,6 +1854,18 @@
       } catch (e) {}
     }
 
+    function clearAllFilters() {
+      state.searchQuery = '';
+      state.activeCategory = 'all';
+      state.activeStore = 'all';
+      state.minDiscount = 0;
+      state.showSavedOnly = false;
+      state.sortBy = 'featured';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = 'featured';
+      renderAll();
+    }
+
     function renderDeals() {
       const { list, parsed } = getFilteredDeals();
       const grid = document.getElementById('dealsGrid');
@@ -1338,12 +1903,12 @@
         grid.classList.add('hidden');
         empty.classList.remove('hidden');
         if (state.showSavedOnly) {
-          document.getElementById('emptyTitle').textContent = 'No saved deals yet';
+          document.getElementById('emptyTitle').textContent = 'No saved deals in your wishlist';
           document.getElementById('emptySubtitle').textContent = 'Tap the heart icon on any product card to bookmark it for later.';
           document.getElementById('emptyAmazonBtn').classList.add('hidden');
         } else {
           document.getElementById('emptyTitle').textContent = 'No matching deals yet';
-          document.getElementById('emptySubtitle').textContent = 'We haven’t posted this one to the deals table yet. Use your tagged Amazon link or ask our Telegram bot to track it.';
+          document.getElementById('emptySubtitle').textContent = 'Try clearing a filter, or open a tagged Amazon search or ask our Telegram bot to track it.';
           document.getElementById('emptyAmazonBtn').classList.remove('hidden');
         }
       } else {
@@ -1351,11 +1916,15 @@
         grid.classList.remove('hidden');
         grid.innerHTML = list.map((deal) => {
           const disc = getDiscountPct(deal.price, deal.mrp);
+          const drop = getRealPriceDrop(deal);
           const isSaved = state.savedIds.has(deal.id);
+          const inBag = state.bagIds.has(deal.id);
           const isHighlighted = state.highlightedDealId && state.highlightedDealId === deal.id;
           const storeClasses = getStoreBadgeClasses(deal.store);
           const safeUrl = deal.url || buildStoreFallbackUrl(deal.store, deal.title);
           const mediaHtml = buildDealMediaHtml(deal, 'product-img w-full h-full object-cover');
+          const stock = getStockBadgeInfo(deal.stockStatus);
+          const offerCount = Array.isArray(deal.storeOffers) ? deal.storeOffers.length : 1;
 
           return `
             <article
@@ -1370,15 +1939,22 @@
                 ${mediaHtml}
 
                 <!-- Store Badge -->
-                <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm ${storeClasses}">
-                  ${escapeHtml(deal.store)}
-                </span>
+                <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm ${storeClasses}">
+                    ${escapeHtml(deal.store)}
+                  </span>
+                  ${offerCount > 1 ? `
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-slate-700 border border-slate-200 shadow-sm tabular-nums">
+                      ${offerCount} stores
+                    </span>
+                  ` : ''}
+                </div>
 
                 <!-- Save Button -->
                 <button
                   type="button"
                   data-save-id="${escapeHtml(deal.id)}"
-                  aria-label="${isSaved ? 'Remove from saved' : 'Save deal'}"
+                  aria-label="${isSaved ? 'Remove from wishlist' : 'Save to wishlist'}"
                   class="save-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur border border-slate-200/80 flex items-center justify-center shadow-sm transition cursor-pointer ${
                     isSaved ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500'
                   }"
@@ -1388,7 +1964,7 @@
 
                 <!-- Discount Badge -->
                 ${disc >= 5 ? `
-                  <span class="absolute bottom-3 left-3 inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow-sm">
+                  <span class="absolute bottom-3 left-3 inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow-sm tabular-nums">
                     ${disc}% OFF
                   </span>
                 ` : ''}
@@ -1403,7 +1979,10 @@
               <!-- Body -->
               <div class="p-4 flex flex-col flex-1">
                 <div class="flex items-center justify-between gap-2 mb-1">
-                  <div class="text-[11px] font-semibold text-emerald-700 truncate">${escapeHtml(deal.category)}</div>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span class="text-[11px] font-semibold text-emerald-700 truncate">${escapeHtml(deal.category)}</span>
+                    <span class="w-1.5 h-1.5 rounded-full shrink-0 ${stock.dot}" title="${escapeHtml(stock.label)}"></span>
+                  </div>
                   ${deal.couponCode ? `
                     <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 border border-dashed border-emerald-300 text-emerald-800 text-[10px] font-mono font-bold shrink-0">
                       ${escapeHtml(deal.couponCode)}
@@ -1416,24 +1995,48 @@
                 >
                   ${escapeHtml(deal.title)}
                 </h3>
-                <p class="text-xs text-slate-500 line-clamp-1 mb-3">${escapeHtml(deal.note)}</p>
+                <p class="text-xs text-slate-500 line-clamp-1 mb-2.5">${escapeHtml(deal.note)}</p>
+
+                <!-- Micro status strip -->
+                <div class="flex flex-wrap items-center gap-1.5 mb-3 text-[10px] font-medium text-slate-500">
+                  ${drop.amount > 0 ? `
+                    <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold tabular-nums">
+                      <i data-lucide="trending-down" class="w-3 h-3"></i>
+                      <span>${drop.source === 'history' ? `-${formatINR(drop.amount)} drop` : `Save ${formatINR(drop.amount)}`}</span>
+                    </span>
+                  ` : ''}
+                  ${deal.lastCheckedAt ? `<span class="truncate">${escapeHtml(formatCheckedTime(deal.lastCheckedAt))}</span>` : ''}
+                </div>
 
                 <!-- Price + CTA -->
                 <div class="mt-auto pt-3 border-t border-slate-100 flex items-end justify-between gap-2">
                   <div>
-                    <div class="text-lg font-extrabold text-slate-900 leading-none">${formatINR(deal.price)}</div>
+                    <div class="text-lg font-extrabold text-slate-900 leading-none tabular-nums">${formatINR(deal.price)}</div>
                     ${deal.mrp > deal.price && deal.price > 0 ? `
-                      <div class="text-[11px] text-slate-400 line-through mt-1">${formatINR(deal.mrp)}</div>
-                    ` : `<div class="text-[11px] text-slate-400 mt-1">Live store price</div>`}
+                      <div class="flex items-center gap-1.5 mt-1"><span class="text-[11px] text-slate-400 line-through tabular-nums">${formatINR(deal.mrp)}</span><span class="text-[10px] text-slate-400">• #Ad</span></div>
+                    ` : `<div class="text-[11px] text-slate-400 mt-1">Live store price • #Ad</div>`}
                   </div>
 
                   <div class="flex items-center gap-1.5">
                     <button
                       type="button"
+                      data-bag-id="${escapeHtml(deal.id)}"
+                      title="${inBag ? 'Remove from Deal Bag' : 'Add to Deal Bag'}"
+                      aria-label="${inBag ? 'Remove from Deal Bag' : 'Add to Deal Bag'}"
+                      class="p-2 rounded-xl border transition cursor-pointer ${
+                        inBag
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                          : 'border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-slate-600'
+                      }"
+                    >
+                      <i data-lucide="${inBag ? 'check' : 'shopping-bag'}" class="w-4 h-4"></i>
+                    </button>
+                    <button
+                      type="button"
                       data-share-url="${escapeHtml(safeUrl)}"
                       data-share-title="${escapeHtml(deal.title)}"
                       title="Copy deal link"
-                      class="share-btn p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition cursor-pointer"
+                      class="share-btn p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition cursor-pointer"
                     >
                       <i data-lucide="share-2" class="w-4 h-4"></i>
                     </button>
@@ -1441,7 +2044,7 @@
                       href="${escapeHtml(safeUrl)}"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition whitespace-nowrap"
+                      class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition whitespace-nowrap"
                     >
                       <span>Check Price</span>
                       <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
@@ -1464,7 +2067,205 @@
       renderStatusUI();
       renderDeepLinkFallbackBanner();
       renderCategoryTabs();
+      renderStoreFilterPills();
+      renderDiscountFilterPills();
       renderDeals();
+      if (state.drawerOpen) {
+        renderBagDrawer();
+      }
+    }
+
+    /* Multi-Store Comparison Table inside Modal */
+    function renderModalComparisonTable(deal) {
+      const container = document.getElementById('dealModalCompareList');
+      if (!container) return;
+      const recorded = Array.isArray(deal.storeOffers) && deal.storeOffers.length > 0
+        ? [...deal.storeOffers].sort((a, b) => (a.price || Infinity) - (b.price || Infinity))
+        : [{ store: deal.store, price: deal.price, url: deal.url || buildStoreFallbackUrl(deal.store, deal.title), isSearch: false }];
+      const validPrices = recorded.map((o) => positiveNum(o.price)).filter((p) => p > 0);
+      const lowest = validPrices.length > 0 ? Math.min(...validPrices) : 0;
+
+      const recordedStores = new Set(recorded.map((o) => normalizeStore(o.store)));
+      const compareFallbacks = [];
+      ['Amazon', 'Flipkart', 'Meesho'].forEach((st) => {
+        if (!recordedStores.has(st)) {
+          compareFallbacks.push({
+            store: st,
+            price: 0,
+            url: st === 'Amazon' ? (deal.amazonUrl || buildAmazonTaggedUrl(deal.title)) : buildStoreFallbackUrl(st, deal.title),
+            isSearch: true
+          });
+        }
+      });
+
+      const allRows = [...recorded, ...compareFallbacks];
+      container.innerHTML = allRows.map((offer) => {
+        const st = normalizeStore(offer.store);
+        const host = getSafeHostname(offer.url);
+        const isLowest = lowest > 0 && positiveNum(offer.price) === lowest;
+        const delta = lowest > 0 && positiveNum(offer.price) > lowest ? Math.round(offer.price - lowest) : 0;
+        const badgeCls = getStoreBadgeClasses(st);
+        const noteParts = [];
+        if (st === 'Amazon') noteParts.push(`tag=${state.config.AMAZON_TAG || 'worthit07e-21'}`);
+        if (host) noteParts.push(host);
+        if (offer.isSearch && positiveNum(offer.price) === 0) noteParts.push('live search');
+
+        return `
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 ${isLowest ? 'bg-emerald-50/50' : 'bg-white'}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(st)}</span>
+                ${isLowest ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold uppercase tracking-wide">Lowest</span>' : ''}
+                ${delta > 0 ? `<span class="text-[10px] font-semibold text-slate-500 tabular-nums">+${formatINR(delta)}</span>` : ''}
+              </div>
+              <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(noteParts.join(' • '))}</div>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="text-right">
+                ${positiveNum(offer.price) > 0
+                  ? `<div class="text-sm font-extrabold text-slate-900 tabular-nums">${escapeHtml(formatINR(offer.price))}</div>`
+                  : `<div class="text-[11px] font-semibold text-slate-400">Compare live</div>`
+                }
+              </div>
+              <a
+                href="${escapeHtml(offer.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${
+                  isLowest
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                }"
+              >
+                <span>${positiveNum(offer.price) > 0 ? 'Open' : 'Search'}</span>
+                <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+              </a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* Lightweight Inline SVG Price History Sparkline */
+    function buildSparklineHtml(history, currentPrice) {
+      const points = normalizePriceHistory(history);
+      if (points.length < 2) {
+        const single = points[0];
+        return `
+          <div class="rounded-lg bg-white border border-dashed border-slate-200 px-3 py-3.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-700">Price tracking just started</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">
+                ${single
+                  ? `1 snapshot recorded (${escapeHtml(formatINR(single.price))}). Chart appears after 2+ Supabase snapshots.`
+                  : 'Fewer than 2 price snapshots recorded yet. Run supabase/schema_stub.sql to track history.'}
+              </div>
+            </div>
+            <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center shrink-0">
+              <i data-lucide="activity" class="w-4 h-4"></i>
+            </div>
+          </div>
+        `;
+      }
+
+      const W = 360;
+      const H = 92;
+      const padX = 12;
+      const padY = 14;
+      const prices = points.map((p) => p.price);
+      const minP = Math.min(...prices);
+      const maxP = Math.max(...prices);
+      const span = Math.max(maxP - minP, 1);
+
+      const coords = points.map((p, idx) => {
+        const x = padX + (idx / (points.length - 1)) * (W - padX * 2);
+        const y = maxP === minP
+          ? H / 2
+          : padY + (1 - (p.price - minP) / span) * (H - padY * 2);
+        return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), pt: p };
+      });
+
+      const linePath = coords.map((c, i) => `${i === 0 ? 'M' : 'L'}${c.x},${c.y}`).join(' ');
+      const areaPath = `${linePath} L${coords[coords.length - 1].x},${H - 4} L${coords[0].x},${H - 4} Z`;
+      const isDown = prices[prices.length - 1] <= prices[0];
+      const stroke = isDown ? '#059669' : '#d97706';
+      const fillTop = isDown ? 'rgba(16,185,129,0.22)' : 'rgba(245,158,11,0.2)';
+      const gradId = `sparkGrad-${Math.abs(String(currentPrice).length * 31 + points.length)}`;
+
+      const dotsHtml = coords.map((c) => {
+        const dt = c.pt.recorded_at ? c.pt.recorded_at.slice(0, 10) : 'Snapshot';
+        const tip = `${dt} • ${formatINR(c.pt.price)}${c.pt.store ? ` (${c.pt.store})` : ''}`;
+        return `<circle class="sparkline-dot" cx="${c.x}" cy="${c.y}" r="3.5" fill="#ffffff" stroke="${stroke}" stroke-width="2"><title>${escapeHtml(tip)}</title></circle>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-24 overflow-visible" role="img" aria-label="Price history chart">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${fillTop}" />
+              <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="#e2e8f0" stroke-dasharray="3 3" />
+          <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="#e2e8f0" stroke-dasharray="3 3" />
+          <path d="${areaPath}" fill="url(#${gradId})" />
+          <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          ${dotsHtml}
+        </svg>
+      `;
+    }
+
+    function renderModalHistorySection(deal, history) {
+      const points = normalizePriceHistory(history);
+      const metaEl = document.getElementById('dealModalHistoryMeta');
+      const sparkEl = document.getElementById('dealModalSparkline');
+      const statsEl = document.getElementById('dealModalHistoryStats');
+      const listEl = document.getElementById('dealModalHistoryList');
+
+      sparkEl.innerHTML = buildSparklineHtml(points, deal.price);
+      if (points.length >= 2) {
+        const prices = points.map((p) => p.price);
+        const low = Math.min(...prices);
+        const high = Math.max(...prices);
+        const cur = deal.price || prices[prices.length - 1];
+        const diff = Math.round(high - cur);
+        metaEl.textContent = deal.isDemo
+          ? `${points.length} demo snapshots`
+          : `${points.length} Supabase snapshots`;
+
+        statsEl.innerHTML = `
+          <div class="rounded-lg bg-white border border-slate-200 py-1.5 px-2">
+            <div class="text-[9px] font-bold uppercase text-slate-400">Low</div>
+            <div class="text-xs font-extrabold text-emerald-700 tabular-nums">${escapeHtml(formatINR(low))}</div>
+          </div>
+          <div class="rounded-lg bg-white border border-slate-200 py-1.5 px-2">
+            <div class="text-[9px] font-bold uppercase text-slate-400">High</div>
+            <div class="text-xs font-extrabold text-slate-700 tabular-nums">${escapeHtml(formatINR(high))}</div>
+          </div>
+          <div class="rounded-lg bg-white border border-slate-200 py-1.5 px-2">
+            <div class="text-[9px] font-bold uppercase text-slate-400">vs Peak</div>
+            <div class="text-xs font-extrabold ${diff > 0 ? 'text-emerald-700' : 'text-slate-600'} tabular-nums">${diff > 0 ? `-${escapeHtml(formatINR(diff))}` : 'At peak'}</div>
+          </div>
+        `;
+        statsEl.classList.remove('hidden');
+
+        listEl.innerHTML = [...points].reverse().slice(0, 5).map((pt) => {
+          const dt = pt.recorded_at ? pt.recorded_at.slice(0, 10) : 'Snapshot';
+          return `<div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">${escapeHtml(dt)}${pt.store ? ` • ${escapeHtml(pt.store)}` : ''}</span>
+            <span class="font-bold text-slate-900 tabular-nums">${escapeHtml(formatINR(pt.price))}</span>
+          </div>`;
+        }).join('');
+        listEl.classList.remove('hidden');
+      } else {
+        metaEl.textContent = points.length === 1 ? '1 snapshot' : 'Waiting for data';
+        statsEl.classList.add('hidden');
+        listEl.classList.add('hidden');
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
     }
 
     /* Deal Detail / Deep-Link Spotlight Modal */
@@ -1473,11 +2274,14 @@
       state.activeModalDealId = deal.id;
       const modal = document.getElementById('dealModal');
       const storeBadge = document.getElementById('dealModalStoreBadge');
+      const stockBadge = document.getElementById('dealModalStockBadge');
+      const stockInline = document.getElementById('dealModalStockInline');
+      const lastCheckedEl = document.getElementById('dealModalLastChecked');
       const discEl = document.getElementById('dealModalDiscount');
+      const dropChipEl = document.getElementById('dealModalDropChip');
       const badgeEl = document.getElementById('dealModalBadge');
       const mrpEl = document.getElementById('dealModalMrp');
       const couponRow = document.getElementById('dealModalCouponRow');
-      const historyRow = document.getElementById('dealModalHistoryRow');
       const amzCompare = document.getElementById('dealModalAmazonCompare');
       const mediaEl = document.getElementById('dealModalMedia');
 
@@ -1485,8 +2289,27 @@
       storeBadge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm ${getStoreBadgeClasses(deal.store)}`;
       document.getElementById('dealModalCategory').textContent = deal.category || 'Deals';
 
+      const stock = getStockBadgeInfo(deal.stockStatus);
+      const stockMarkup = `<span class="w-1.5 h-1.5 rounded-full ${stock.dot}"></span><span>${escapeHtml(stock.label)}</span>`;
+      if (stockBadge) {
+        stockBadge.className = `hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${stock.cls}`;
+        stockBadge.innerHTML = stockMarkup;
+      }
+      if (stockInline) {
+        stockInline.className = `inline-flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${stock.cls}`;
+        stockInline.innerHTML = stockMarkup;
+      }
+      if (lastCheckedEl) {
+        lastCheckedEl.innerHTML = `<i data-lucide="clock" class="w-3 h-3"></i><span>${escapeHtml(formatCheckedTime(deal.lastCheckedAt))}</span>`;
+      }
+
+      mediaEl.className = deal.image
+        ? 'relative w-full h-44 sm:h-52 shrink-0 bg-white overflow-hidden'
+        : 'relative w-full h-28 sm:h-32 shrink-0 bg-slate-100 overflow-hidden';
       mediaEl.innerHTML = buildDealMediaHtml(deal, 'w-full h-full object-contain bg-white');
       wireBrokenImageFallbacks(mediaEl);
+      const modalBody = modal.querySelector('.overflow-y-auto');
+      if (modalBody) modalBody.scrollTop = 0;
 
       const disc = getDiscountPct(deal.price, deal.mrp);
       if (disc >= 5) {
@@ -1494,6 +2317,16 @@
         discEl.classList.remove('hidden');
       } else {
         discEl.classList.add('hidden');
+      }
+
+      const drop = getRealPriceDrop(deal);
+      if (dropChipEl) {
+        if (drop.amount > 0) {
+          dropChipEl.innerHTML = `<i data-lucide="trending-down" class="w-3 h-3"></i><span>${drop.source === 'history' ? `Verified -${formatINR(drop.amount)} drop` : `Save ${formatINR(drop.amount)} vs MRP`}</span>`;
+          dropChipEl.classList.remove('hidden');
+        } else {
+          dropChipEl.classList.add('hidden');
+        }
       }
 
       if (deal.badge) {
@@ -1514,7 +2347,7 @@
         mrpEl.classList.add('hidden');
       }
 
-      // Optional Coupon Stub
+      // Optional Coupon Row
       if (deal.couponCode) {
         document.getElementById('dealModalCouponCode').textContent = deal.couponCode;
         document.getElementById('dealModalCouponNote').textContent = deal.couponNote ? `• ${deal.couponNote}` : '';
@@ -1523,19 +2356,9 @@
         couponRow.classList.add('hidden');
       }
 
-      // Optional Price History Stub
-      if (Array.isArray(deal.priceHistory) && deal.priceHistory.length > 0) {
-        document.getElementById('dealModalHistoryList').innerHTML = deal.priceHistory.map((pt) => {
-          const dt = pt.recorded_at ? pt.recorded_at.slice(0, 10) : 'Snapshot';
-          return `<div class="flex items-center justify-between gap-2">
-            <span class="text-slate-500">${escapeHtml(dt)}${pt.store ? ` • ${escapeHtml(pt.store)}` : ''}</span>
-            <span class="font-bold text-slate-900">${escapeHtml(formatINR(pt.price))}</span>
-          </div>`;
-        }).join('');
-        historyRow.classList.remove('hidden');
-      } else {
-        historyRow.classList.add('hidden');
-      }
+      // Multi-store comparison table + initial price_history render
+      renderModalComparisonTable(deal);
+      renderModalHistorySection(deal, deal.priceHistory || []);
 
       const safeUrl = deal.url || buildStoreFallbackUrl(deal.store, deal.title);
       const ctaLabel = deal.store && deal.store !== 'We Worthit' ? `Check on ${deal.store}` : 'Check Price';
@@ -1551,11 +2374,21 @@
       }
 
       updateDealModalSaveButton(deal.id);
+      updateDealModalBagButton(deal.id);
       modal.classList.remove('hidden');
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
       document.getElementById('closeDealModalBtn').focus();
+
+      // Hydrate live Supabase price_history snapshots asynchronously
+      if (!deal.isDemo && state.isLive) {
+        fetchDealPriceHistory(deal).then((rows) => {
+          if (state.activeModalDealId === deal.id) {
+            renderModalHistorySection(deal, rows);
+          }
+        });
+      }
     }
 
     function updateDealModalSaveButton(dealId) {
@@ -1570,9 +2403,190 @@
       }
     }
 
+    function updateDealModalBagButton(dealId) {
+      const btn = document.getElementById('dealModalBagBtn');
+      if (!btn) return;
+      const inBag = state.bagIds.has(dealId);
+      btn.className = inBag
+        ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-600 bg-emerald-600 text-white text-xs font-bold transition cursor-pointer'
+        : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition cursor-pointer';
+      btn.innerHTML = `<i data-lucide="${inBag ? 'check' : 'shopping-bag'}" class="w-4 h-4"></i><span>${inBag ? 'In Bag' : 'Add to Bag'}</span>`;
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
     function closeDealModal() {
       state.activeModalDealId = '';
       document.getElementById('dealModal').classList.add('hidden');
+    }
+
+    /* Slide-Over Deal Bag & Wishlist Drawer */
+    function openBagDrawer(tab = 'bag') {
+      state.drawerOpen = true;
+      state.drawerTab = tab === 'saved' ? 'saved' : 'bag';
+      const drawer = document.getElementById('bagDrawer');
+      const backdrop = document.getElementById('bagDrawerBackdrop');
+      backdrop.classList.remove('hidden');
+      drawer.classList.remove('drawer-closed');
+      drawer.classList.add('drawer-open');
+      renderBagDrawer();
+      document.getElementById('closeBagDrawerBtn').focus();
+    }
+
+    function closeBagDrawer() {
+      state.drawerOpen = false;
+      const drawer = document.getElementById('bagDrawer');
+      const backdrop = document.getElementById('bagDrawerBackdrop');
+      drawer.classList.remove('drawer-open');
+      drawer.classList.add('drawer-closed');
+      backdrop.classList.add('hidden');
+    }
+
+    function getActiveDrawerDeals() {
+      const idSet = state.drawerTab === 'saved' ? state.savedIds : state.bagIds;
+      return Array.from(idSet).map((id) => findDealById(id)).filter(Boolean);
+    }
+
+    function renderBagDrawer() {
+      const tabBag = document.getElementById('drawerTabBag');
+      const tabSaved = document.getElementById('drawerTabSaved');
+      const listEl = document.getElementById('bagDrawerList');
+      const footerEl = document.getElementById('bagDrawerFooter');
+      const bagDeals = Array.from(state.bagIds).map((id) => findDealById(id)).filter(Boolean);
+      const savedDeals = Array.from(state.savedIds).map((id) => findDealById(id)).filter(Boolean);
+
+      document.getElementById('drawerBagCount').textContent = String(bagDeals.length);
+      document.getElementById('drawerSavedCount').textContent = String(savedDeals.length);
+
+      const isBag = state.drawerTab === 'bag';
+      tabBag.className = isBag
+        ? 'flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-900 bg-slate-900 text-white transition cursor-pointer'
+        : 'flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer';
+      tabSaved.className = !isBag
+        ? 'flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-rose-600 bg-rose-600 text-white transition cursor-pointer'
+        : 'flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer';
+
+      const items = isBag ? bagDeals : savedDeals;
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="h-full min-h-[220px] flex flex-col items-center justify-center text-center px-4">
+            <div class="w-12 h-12 rounded-2xl ${isBag ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-500'} flex items-center justify-center mb-3">
+              <i data-lucide="${isBag ? 'shopping-bag' : 'heart'}" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-sm font-bold text-slate-900">${isBag ? 'Your Deal Bag is empty' : 'Your Wishlist is empty'}</h3>
+            <p class="text-xs text-slate-500 mt-1 max-w-[240px]">
+              ${isBag
+                ? 'Tap the bag icon on any deal to collect outbound links here before checking out.'
+                : 'Tap the heart icon on any deal to bookmark it for later.'}
+            </p>
+          </div>
+        `;
+        footerEl.classList.add('hidden');
+      } else {
+        footerEl.classList.remove('hidden');
+        listEl.innerHTML = items.map((deal) => {
+          const safeUrl = deal.url || buildStoreFallbackUrl(deal.store, deal.title);
+          const host = getSafeHostname(safeUrl);
+          const disc = getDiscountPct(deal.price, deal.mrp);
+          const inBag = state.bagIds.has(deal.id);
+          return `
+            <div class="rounded-2xl border border-slate-200 bg-white p-3 space-y-2.5">
+              <div class="flex gap-3">
+                <div data-drawer-open-deal="${escapeHtml(deal.id)}" class="w-16 h-16 rounded-xl bg-slate-100 overflow-hidden shrink-0 cursor-pointer border border-slate-100">
+                  ${buildDealMediaHtml(deal, 'w-full h-full object-cover')}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStoreBadgeClasses(deal.store)}">${escapeHtml(deal.store)}</span>
+                    <button
+                      type="button"
+                      data-drawer-remove-id="${escapeHtml(deal.id)}"
+                      aria-label="Remove item"
+                      class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                    >
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                  <h3 data-drawer-open-deal="${escapeHtml(deal.id)}" class="text-xs font-bold text-slate-900 line-clamp-2 mt-1 cursor-pointer hover:text-emerald-700">${escapeHtml(deal.title)}</h3>
+                  <div class="flex items-baseline gap-1.5 mt-1">
+                    <span class="text-sm font-extrabold text-slate-900 tabular-nums">${escapeHtml(formatINR(deal.price))}</span>
+                    ${deal.mrp > deal.price ? `<span class="text-[11px] text-slate-400 line-through tabular-nums">${escapeHtml(formatINR(deal.mrp))}</span>` : ''}
+                    ${disc >= 5 ? `<span class="text-[10px] font-bold text-emerald-700 tabular-nums">${disc}% OFF</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-100">
+                <a
+                  href="${escapeHtml(safeUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-[11px] font-bold transition truncate"
+                  title="${escapeHtml(safeUrl)}"
+                >
+                  <span class="truncate">Open on ${escapeHtml(host || deal.store)}</span>
+                  <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 shrink-0"></i>
+                </a>
+                ${!isBag ? `
+                  <button
+                    type="button"
+                    data-drawer-move-bag="${escapeHtml(deal.id)}"
+                    class="px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer shrink-0 ${
+                      inBag
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                        : 'border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-slate-700'
+                    }"
+                  >
+                    ${inBag ? 'In Bag' : '+ Bag'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+        wireBrokenImageFallbacks(listEl);
+
+        const total = items.reduce((acc, d) => acc + positiveNum(d.price), 0);
+        const totalSavings = items.reduce((acc, d) => acc + Math.max(0, positiveNum(d.mrp) - positiveNum(d.price)), 0);
+        document.getElementById('bagDrawerTotal').textContent = formatINR(total);
+        const savRow = document.getElementById('bagDrawerSavingsRow');
+        if (totalSavings > 0) {
+          document.getElementById('bagDrawerSavings').textContent = formatINR(totalSavings);
+          savRow.classList.remove('hidden');
+        } else {
+          savRow.classList.add('hidden');
+        }
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleSavedDeal(id) {
+      if (state.savedIds.has(id)) {
+        state.savedIds.delete(id);
+        showToast('Removed from wishlist');
+      } else {
+        state.savedIds.add(id);
+        showToast('Saved to wishlist');
+      }
+      persistSavedIds();
+      renderAll();
+      if (state.activeModalDealId === id) updateDealModalSaveButton(id);
+    }
+
+    function toggleBagDeal(id) {
+      if (state.bagIds.has(id)) {
+        state.bagIds.delete(id);
+        showToast('Removed from Deal Bag');
+      } else {
+        state.bagIds.add(id);
+        showToast('Added to Deal Bag');
+      }
+      persistBagIds();
+      renderAll();
+      if (state.activeModalDealId === id) updateDealModalBagButton(id);
     }
 
     function findDealById(dealId) {
@@ -1597,6 +2611,8 @@
       // Ensure the matched deal is visible regardless of active filters
       state.missingDealId = '';
       state.activeCategory = 'all';
+      state.activeStore = 'all';
+      state.minDiscount = 0;
       state.searchQuery = '';
       state.showSavedOnly = false;
       state.highlightedDealId = match.id;
@@ -1647,12 +2663,14 @@
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
+      renderDiscountFilterPills();
       renderDeals();
     });
 
     document.getElementById('clearSearchBtn').addEventListener('click', () => {
       state.searchQuery = '';
       document.getElementById('searchInput').value = '';
+      renderDiscountFilterPills();
       renderDeals();
     });
 
@@ -1669,6 +2687,22 @@
       renderAll();
     });
 
+    document.getElementById('storeFilterPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-store-filter]');
+      if (!btn) return;
+      state.activeStore = btn.getAttribute('data-store-filter');
+      renderAll();
+    });
+
+    document.getElementById('discountFilterPills').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-discount-tier]');
+      if (!btn) return;
+      state.minDiscount = Number(btn.getAttribute('data-discount-tier')) || 0;
+      renderAll();
+    });
+
+    document.getElementById('clearAllFiltersBtn').addEventListener('click', clearAllFilters);
+
     document.querySelectorAll('.quick-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
         const q = chip.getAttribute('data-quick-query');
@@ -1683,16 +2717,13 @@
     document.getElementById('dealsGrid').addEventListener('click', (e) => {
       const saveBtn = e.target.closest('[data-save-id]');
       if (saveBtn) {
-        const id = saveBtn.getAttribute('data-save-id');
-        if (state.savedIds.has(id)) {
-          state.savedIds.delete(id);
-          showToast('Removed from saved');
-        } else {
-          state.savedIds.add(id);
-          showToast('Saved for later');
-        }
-        persistSavedIds();
-        renderAll();
+        toggleSavedDeal(saveBtn.getAttribute('data-save-id'));
+        return;
+      }
+
+      const bagBtn = e.target.closest('[data-bag-id]');
+      if (bagBtn) {
+        toggleBagDeal(bagBtn.getAttribute('data-bag-id'));
         return;
       }
 
@@ -1723,24 +2754,86 @@
       renderAll();
     });
 
-    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-      state.searchQuery = '';
-      state.activeCategory = 'all';
-      state.showSavedOnly = false;
-      state.sortBy = 'featured';
-      document.getElementById('searchInput').value = '';
-      document.getElementById('sortSelect').value = 'featured';
+    document.getElementById('openBagBtn').addEventListener('click', () => openBagDrawer('bag'));
+    document.getElementById('closeBagDrawerBtn').addEventListener('click', closeBagDrawer);
+    document.getElementById('bagDrawerBackdrop').addEventListener('click', closeBagDrawer);
+    document.getElementById('drawerTabBag').addEventListener('click', () => {
+      state.drawerTab = 'bag';
+      renderBagDrawer();
+    });
+    document.getElementById('drawerTabSaved').addEventListener('click', () => {
+      state.drawerTab = 'saved';
+      renderBagDrawer();
+    });
+
+    document.getElementById('bagDrawerList').addEventListener('click', (e) => {
+      const rmBtn = e.target.closest('[data-drawer-remove-id]');
+      if (rmBtn) {
+        const id = rmBtn.getAttribute('data-drawer-remove-id');
+        if (state.drawerTab === 'saved') {
+          state.savedIds.delete(id);
+          persistSavedIds();
+          showToast('Removed from wishlist');
+        } else {
+          state.bagIds.delete(id);
+          persistBagIds();
+          showToast('Removed from Deal Bag');
+        }
+        renderAll();
+        return;
+      }
+      const moveBtn = e.target.closest('[data-drawer-move-bag]');
+      if (moveBtn) {
+        const id = moveBtn.getAttribute('data-drawer-move-bag');
+        if (!state.bagIds.has(id)) {
+          state.bagIds.add(id);
+          persistBagIds();
+          showToast('Added to Deal Bag');
+        }
+        renderAll();
+        return;
+      }
+      if (e.target.closest('a')) return;
+      const openBtn = e.target.closest('[data-drawer-open-deal]');
+      if (openBtn) {
+        const deal = findDealById(openBtn.getAttribute('data-drawer-open-deal'));
+        if (deal) {
+          closeBagDrawer();
+          openDealModal(deal);
+        }
+      }
+    });
+
+    document.getElementById('copyBagLinksBtn').addEventListener('click', () => {
+      const items = getActiveDrawerDeals();
+      if (items.length === 0) return;
+      const lines = items.map((d) => {
+        const u = d.url || buildStoreFallbackUrl(d.store, d.title);
+        return `• ${d.title} (${formatINR(d.price)}, ${d.store}): ${u}`;
+      });
+      lines.push(`#Ad • Prices change frequently (tag: ${state.config.AMAZON_TAG || 'worthit07e-21'})`);
+      copyToClipboard(lines.join('\n'), `Copied ${items.length} deal link${items.length === 1 ? '' : 's'}!`);
+    });
+
+    document.getElementById('clearBagBtn').addEventListener('click', () => {
+      if (state.drawerTab === 'saved') {
+        state.savedIds.clear();
+        persistSavedIds();
+        showToast('Wishlist cleared');
+      } else {
+        state.bagIds.clear();
+        persistBagIds();
+        showToast('Deal Bag cleared');
+      }
       renderAll();
     });
 
+    document.getElementById('resetFiltersBtn').addEventListener('click', clearAllFilters);
+
     document.getElementById('deepLinkBrowseAllBtn').addEventListener('click', () => {
       state.missingDealId = '';
-      state.activeCategory = 'all';
-      state.searchQuery = '';
-      state.showSavedOnly = false;
-      document.getElementById('searchInput').value = '';
       clearDeepLinkParam();
-      renderAll();
+      clearAllFilters();
     });
 
     document.getElementById('dismissDeepLinkBannerBtn').addEventListener('click', () => {
@@ -1751,14 +2844,10 @@
 
     document.getElementById('brandHome').addEventListener('click', (e) => {
       e.preventDefault();
-      state.searchQuery = '';
-      state.activeCategory = 'all';
-      state.showSavedOnly = false;
       state.highlightedDealId = '';
       state.missingDealId = '';
-      document.getElementById('searchInput').value = '';
       clearDeepLinkParam();
-      renderAll();
+      clearAllFilters();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
@@ -1778,18 +2867,11 @@
     });
 
     document.getElementById('dealModalSaveBtn').addEventListener('click', () => {
-      const id = state.activeModalDealId;
-      if (!id) return;
-      if (state.savedIds.has(id)) {
-        state.savedIds.delete(id);
-        showToast('Removed from saved');
-      } else {
-        state.savedIds.add(id);
-        showToast('Saved for later');
-      }
-      persistSavedIds();
-      renderAll();
-      updateDealModalSaveButton(id);
+      if (state.activeModalDealId) toggleSavedDeal(state.activeModalDealId);
+    });
+
+    document.getElementById('dealModalBagBtn').addEventListener('click', () => {
+      if (state.activeModalDealId) toggleBagDeal(state.activeModalDealId);
     });
 
     document.getElementById('dealModalCopyLinkBtn').addEventListener('click', () => {
@@ -1804,6 +2886,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (state.drawerOpen) closeBagDrawer();
         if (!document.getElementById('dealModal').classList.contains('hidden')) closeDealModal();
         if (!document.getElementById('configModal').classList.contains('hidden')) closeConfigModal();
       }
@@ -1821,7 +2904,7 @@
     document.getElementById('resetDemoBtn').addEventListener('click', () => {
       state.config = { ...DEFAULT_CONFIG, SUPABASE_URL: '', SUPABASE_ANON_KEY: '' };
       saveConfig(state.config);
-      state.deals = [...DEMO_DEALS];
+      state.deals = buildDemoDeals();
       state.isLive = false;
       state.highlightedDealId = '';
       state.missingDealId = '';
@@ -1848,6 +2931,7 @@
         const liveDeals = await fetchSupabaseDeals(nextCfg);
         state.config = nextCfg;
         saveConfig(nextCfg);
+        state.historyCache.clear();
         state.deals = liveDeals;
         state.isLive = true;
         showConfigFeedback(`Connected! Loaded ${liveDeals.length} approved deal${liveDeals.length === 1 ? '' : 's'} from Supabase.`, false);
@@ -1871,12 +2955,13 @@
       try {
         const liveDeals = await fetchSupabaseDeals(state.config);
         state.isLive = true;
+        state.historyCache.clear();
         if (liveDeals.length > 0) {
           state.deals = liveDeals;
           if (manual) showToast(`Synced ${liveDeals.length} live deal${liveDeals.length === 1 ? '' : 's'}!`);
         } else {
           // Keep demo cards visible if Supabase table has 0 approved rows yet
-          state.deals = [...DEMO_DEALS];
+          state.deals = buildDemoDeals();
           if (manual) showToast('Connected! 0 approved deals yet — showing starter cards');
         }
         renderAll();
@@ -1895,6 +2980,7 @@
 
     /* Initial Boot */
     async function init() {
+      state.deals = buildDemoDeals();
       renderAll();
       if (state.config.SUPABASE_URL && state.config.SUPABASE_ANON_KEY) {
         await syncLiveDeals(false);
