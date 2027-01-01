@@ -115,6 +115,8 @@
     /* Subtle underline filter toggles (no pill soup) */
     .filter-tab {
       position: relative;
+      min-width: 44px;
+      justify-content: center;
       border-bottom: 2px solid transparent;
     }
     .filter-tab[aria-pressed="true"] {
@@ -2506,10 +2508,10 @@
         const noteParts = [];
         if (st === 'Amazon') noteParts.push(`tag=${state.config.AMAZON_TAG || 'worthit07e-21'}`);
         if (host) noteParts.push(host);
-        if (offer.isSearch && positiveNum(offer.price) === 0) noteParts.push('live search');
+        if (offer.isSearch && positiveNum(offer.price) === 0) noteParts.push('search');
 
         return `
-          <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 ${isLowest ? 'bg-emerald-50/50' : 'bg-white'}">
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 ${isLowest ? 'bg-emerald-50/50' : 'bg-white'}">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeCls}">${escapeHtml(st)}</span>
