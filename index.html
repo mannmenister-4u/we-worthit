@@ -126,6 +126,193 @@
       min-width: 44px;
       min-height: 44px;
     }
+
+    /* =========================================================================
+       Shared Calm Physical Motion Config (transform & opacity only)
+       ========================================================================= */
+    :root {
+      --motion-fast: 180ms;
+      --motion-sm: 300ms;
+      --motion-lg: 480ms;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-press: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    /* Instant press feel: scale(0.97) on interactive controls */
+    button:active,
+    a[href].min-h-\[44px\]:active,
+    a[href].tap-target:active,
+    .quick-chip:active {
+      transform: scale(0.97);
+    }
+    button,
+    a[href].min-h-\[44px\],
+    a[href].tap-target {
+      transition: transform 90ms var(--ease-press), background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease, opacity var(--motion-fast) ease;
+    }
+
+    /* Background stack recede when modal or drawer sheet is open */
+    .app-shell {
+      transform-origin: center top;
+      transition: transform var(--motion-lg) var(--ease-spring), opacity var(--motion-sm) ease;
+      will-change: transform;
+    }
+    .app-shell.sheet-open {
+      transform: scale(0.92);
+      opacity: 0.78;
+    }
+
+    /* Tab sliding pill glide */
+    .tab-pill {
+      transition: transform var(--motion-sm) var(--ease-spring), opacity var(--motion-fast) ease;
+      will-change: transform;
+    }
+
+    /* Backdrop crossfade */
+    .modal-backdrop {
+      transition: opacity var(--motion-sm) ease;
+    }
+    .modal-backdrop.is-entering {
+      opacity: 0;
+    }
+    .modal-backdrop.is-open {
+      opacity: 1;
+    }
+
+    /* Deal Modal sheet (slides from bottom on mobile, gentle lift+fade on desktop) */
+    #dealModalSheet {
+      transition: transform var(--motion-lg) var(--ease-spring), opacity var(--motion-sm) ease;
+      will-change: transform, opacity;
+    }
+    #dealModal.is-entering #dealModalSheet {
+      transform: translateY(100%);
+      opacity: 0.6;
+    }
+    @media (min-width: 640px) {
+      #dealModal.is-entering #dealModalSheet {
+        transform: translateY(20px) scale(0.97);
+        opacity: 0;
+      }
+    }
+    #dealModal.is-open #dealModalSheet {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Deal Bag Drawer (bottom sheet on mobile, right slide-over on desktop) */
+    .drawer-panel {
+      transition: transform var(--motion-lg) var(--ease-spring);
+      will-change: transform;
+    }
+    .drawer-closed {
+      transform: translateY(100%);
+    }
+    .drawer-open {
+      transform: translateY(0);
+    }
+    @media (min-width: 640px) {
+      .drawer-closed {
+        transform: translateX(100%);
+      }
+      .drawer-open {
+        transform: translateX(0);
+      }
+    }
+
+    /* Skeleton handoff & staggered card arrival */
+    .skeleton-pulse {
+      animation: skelPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes skelPulse {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.48; }
+    }
+    .card-enter {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: cardFadeIn 220ms var(--ease-spring) forwards;
+    }
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Liquid Heart: instant bottom-up fill + single gentle bounce */
+    .heart-liquid {
+      animation: heartFillBounce 320ms var(--ease-spring) forwards;
+      transform-origin: center center;
+    }
+    @keyframes heartFillBounce {
+      0% { transform: scale(0.88); opacity: 0.7; }
+      45% { transform: scale(1.18); opacity: 1; }
+      75% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+
+    /* Subtle number roll (transform & opacity only, paired with tabular-nums) */
+    .num-roll {
+      animation: numRoll 220ms var(--ease-spring);
+    }
+    @keyframes numRoll {
+      0% { opacity: 0.45; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Brief button spinner */
+    .btn-spin {
+      animation: btnSpin 700ms linear infinite;
+    }
+    @keyframes btnSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Full prefers-reduced-motion fallback (gentle opacity fade only) */
+    @media (prefers-reduced-motion: reduce) {
+      .app-shell,
+      .app-shell.sheet-open {
+        transform: none !important;
+        transition: opacity 160ms ease !important;
+      }
+      button:active,
+      a[href].min-h-\[44px\]:active,
+      a[href].tap-target:active,
+      .quick-chip:active {
+        transform: none !important;
+      }
+      .card-hover:hover,
+      .card-hover:hover .product-img,
+      .product-img {
+        transform: none !important;
+      }
+      .card-enter,
+      .heart-liquid,
+      .num-roll,
+      .deal-highlight,
+      .skeleton-pulse,
+      .toast-enter {
+        animation: reducedFadeIn 180ms ease forwards !important;
+        transform: none !important;
+      }
+      #dealModal.is-entering #dealModalSheet,
+      #dealModal.is-open #dealModalSheet,
+      .drawer-panel,
+      .tab-pill {
+        transition: opacity 160ms ease !important;
+        transform: none !important;
+      }
+      .drawer-closed {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .drawer-open {
+        opacity: 1;
+      }
+      @keyframes reducedFadeIn {
+        from { opacity: 0.2; }
+        to { opacity: 1; }
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1044,10 +1231,30 @@
       drawerOpen: false,
       drawerTab: 'bag',
       historyCache: new Map(),
+      isInitialLoading: false,
+      animateCardsNext: false,
+      justSavedHeartId: '',
+      activeOverlay: '',
+      overlayPushedHistory: false,
       pendingDeepLinkId: initialDealParam,
       highlightedDealId: '',
       missingDealId: '',
       activeModalDealId: ''
+    };
+
+    const MOTION = {
+      fast: 180,
+      small: 300,
+      large: 480,
+      skeletonDelay: 200,
+      staggerStep: 50,
+      prefersReduced: () => {
+        try {
+          return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (e) {
+          return false;
+        }
+      }
     };
 
     const EARNKARO_DOMAINS = ['earnkaro.com', 'ekaro.in', 'fktr.in'];
@@ -1087,7 +1294,10 @@
     function persistSavedIds() {
       try {
         localStorage.setItem(SAVED_KEY, JSON.stringify(Array.from(state.savedIds)));
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     function loadBagIds() {
@@ -1101,7 +1311,10 @@
     function persistBagIds() {
       try {
         localStorage.setItem(BAG_KEY, JSON.stringify(Array.from(state.bagIds)));
-      } catch (e) {}
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
 
     /* Formatting & Link Builders */
@@ -1713,6 +1926,76 @@
       }
     }
 
+    function rollNumberText(el, nextText) {
+      if (!el) return;
+      const str = String(nextText);
+      if (el.textContent === str) return;
+      el.textContent = str;
+      if (!MOTION.prefersReduced()) {
+        el.classList.remove('num-roll');
+        void el.offsetWidth;
+        el.classList.add('num-roll');
+      }
+    }
+
+    /* Button -> Progress -> Checkmark (ignores double taps) */
+    async function runButtonFeedback(btn, { busyLabel = 'Working…', doneLabel = 'Done', action, holdMs = 1350, minBusyMs = 120 }) {
+      if (!btn || btn.dataset.busy === '1') return;
+      btn.dataset.busy = '1';
+      const origHtml = btn.innerHTML;
+      btn.setAttribute('aria-busy', 'true');
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 btn-spin"></i><span>${escapeHtml(busyLabel)}</span>`;
+      refreshIcons();
+
+      const started = Date.now();
+      let ok = true;
+      try {
+        if (typeof action === 'function') await action();
+      } catch (e) {
+        ok = false;
+      }
+      const elapsed = Date.now() - started;
+      if (elapsed < minBusyMs) {
+        await new Promise((r) => setTimeout(r, minBusyMs - elapsed));
+      }
+
+      if (ok) {
+        btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>${escapeHtml(doneLabel)}</span>`;
+        refreshIcons();
+      }
+      await new Promise((r) => setTimeout(r, ok ? holdMs : 250));
+      btn.innerHTML = origHtml;
+      btn.removeAttribute('aria-busy');
+      delete btn.dataset.busy;
+      refreshIcons();
+    }
+
+    /* Exact-size grey skeleton placeholders for slow Supabase loads (>200ms) */
+    function renderSkeletonGrid(count = 4) {
+      const grid = document.getElementById('dealsGrid');
+      const empty = document.getElementById('emptyState');
+      if (!grid) return;
+      if (empty) empty.classList.add('hidden');
+      grid.classList.remove('hidden');
+      grid.innerHTML = Array.from({ length: count }).map(() => `
+        <div class="skeleton-pulse bg-white rounded-2xl border border-slate-200 overflow-hidden flex flex-col" aria-hidden="true">
+          <div class="aspect-[4/3] bg-slate-200/80"></div>
+          <div class="p-4 flex flex-col flex-1 gap-2.5">
+            <div class="h-3 w-20 bg-slate-200 rounded"></div>
+            <div class="h-4 w-4/5 bg-slate-200 rounded"></div>
+            <div class="h-3 w-3/5 bg-slate-200/80 rounded"></div>
+            <div class="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="space-y-1.5">
+                <div class="h-5 w-16 bg-slate-200 rounded"></div>
+                <div class="h-2.5 w-20 bg-slate-200/80 rounded"></div>
+              </div>
+              <div class="h-11 w-28 bg-slate-200 rounded-xl"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
     /* Renderers */
     function renderCategoryTabs() {
       const container = document.getElementById('categoryTabs');
@@ -1729,26 +2012,33 @@
         }
       });
 
-      container.innerHTML = dynamicTabs.map((cat) => {
-        const active = !state.showSavedOnly && state.activeCategory === cat.id;
-        return `
+      const key = dynamicTabs.map((c) => c.id).join('|');
+      const needsRebuild = container.dataset.tabKey !== key;
+      if (needsRebuild) {
+        container.dataset.tabKey = key;
+        container.innerHTML = dynamicTabs.map((cat) => `
           <button
             type="button"
             data-category="${escapeHtml(cat.id)}"
             role="tab"
-            aria-selected="${active ? 'true' : 'false'}"
-            class="cat-tab min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-              active
-                ? 'text-white'
-                : 'text-slate-600 hover:text-slate-900'
-            }"
+            aria-selected="false"
+            class="cat-tab min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer text-slate-600 hover:text-slate-900"
           >
             <i data-lucide="${cat.icon}" class="icon-cap"></i>
             <span>${escapeHtml(cat.label)}</span>
           </button>
-        `;
-      }).join('');
-      requestAnimationFrame(() => positionCategoryPill(false));
+        `).join('');
+      }
+
+      container.querySelectorAll('.cat-tab').forEach((btn) => {
+        const active = !state.showSavedOnly && btn.getAttribute('data-category') === state.activeCategory;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('hover:text-slate-900', !active);
+      });
+
+      requestAnimationFrame(() => positionCategoryPill(!needsRebuild));
     }
 
     function positionCategoryPill(animate = true) {
@@ -1759,15 +2049,21 @@
         if (pill) pill.style.opacity = '0';
         return;
       }
-      const trackRect = track.getBoundingClientRect();
-      const tabRect = activeTab.getBoundingClientRect();
-      const x = tabRect.left - trackRect.left;
-      const w = tabRect.width;
-      if (!animate) pill.style.transition = 'none';
+      const x = activeTab.offsetLeft + 4;
+      const w = activeTab.offsetWidth;
+      const shouldAnim = animate && !MOTION.prefersReduced();
+      if (!shouldAnim) {
+        pill.style.transition = 'none';
+      } else {
+        pill.style.transition = 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1), width 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease';
+      }
       pill.style.width = `${w}px`;
       pill.style.transform = `translateX(${x}px)`;
       pill.style.opacity = '1';
-      if (!animate) void pill.offsetWidth;
+      if (!shouldAnim) {
+        void pill.offsetWidth;
+        pill.style.transition = '';
+      }
     }
 
     function renderStoreFilterPills() {
@@ -1867,7 +2163,7 @@
       const savedCountEl = document.getElementById('savedCount');
       const savedBtn = document.getElementById('savedFilterBtn');
       if (state.savedIds.size > 0) {
-        savedCountEl.textContent = String(state.savedIds.size);
+        rollNumberText(savedCountEl, String(state.savedIds.size));
         savedCountEl.classList.remove('hidden');
       } else {
         savedCountEl.classList.add('hidden');
@@ -1882,7 +2178,7 @@
       const bagCountEl = document.getElementById('bagCount');
       if (bagCountEl) {
         if (state.bagIds.size > 0) {
-          bagCountEl.textContent = String(state.bagIds.size);
+          rollNumberText(bagCountEl, String(state.bagIds.size));
           bagCountEl.classList.remove('hidden');
         } else {
           bagCountEl.classList.add('hidden');
@@ -1971,9 +2267,12 @@
       const clearBtn = document.getElementById('clearSearchBtn');
 
       clearBtn.classList.toggle('hidden', !state.searchQuery.trim());
-      countEl.textContent = state.showSavedOnly
-        ? `${list.length} saved`
-        : `${list.length} ${list.length === 1 ? 'deal' : 'deals'}`;
+      rollNumberText(
+        countEl,
+        state.showSavedOnly
+          ? `${list.length} saved`
+          : `${list.length} ${list.length === 1 ? 'deal' : 'deals'}`
+      );
 
       // Show AI Finder bar whenever user searches
       if (parsed.raw) {
@@ -2010,7 +2309,9 @@
       } else {
         empty.classList.add('hidden');
         grid.classList.remove('hidden');
-        grid.innerHTML = list.map((deal) => {
+        const shouldStagger = state.animateCardsNext;
+        state.animateCardsNext = false;
+        grid.innerHTML = list.map((deal, idx) => {
           const disc = getDiscountPct(deal.price, deal.mrp);
           const drop = getRealPriceDrop(deal);
           const isSaved = state.savedIds.has(deal.id);
@@ -2026,8 +2327,9 @@
             <article
               data-deal-id="${escapeHtml(deal.id)}"
               tabindex="-1"
-              class="deal-card card-hover bg-white rounded-2xl border overflow-hidden flex flex-col ${
-                isHighlighted ? 'deal-highlight border-emerald-600' : 'border-slate-200/90'
+              ${shouldStagger ? `style="animation-delay:${Math.min(idx, 6) * MOTION.staggerStep}ms"` : ''}
+              class="deal-card card-hover bg-white rounded-2xl border overflow-hidden flex flex-col ${shouldStagger ? 'card-enter ' : ''}${
+                isHighlighted ? 'deal-highlight border-emerald-700' : 'border-slate-200/90'
               }"
             >
               <!-- Image slot (click opens Deal Detail modal) -->
@@ -2055,7 +2357,7 @@
                     isSaved ? 'is-saved text-rose-600' : 'text-slate-600 hover:text-rose-600'
                   }"
                 >
-                  <i data-lucide="heart" class="heart-icon w-[18px] h-[18px] ${isSaved ? 'fill-rose-600' : ''}"></i>
+                  <i data-lucide="heart" class="heart-icon w-[18px] h-[18px] ${isSaved ? 'fill-rose-600' : ''} ${state.justSavedHeartId === deal.id ? 'heart-liquid' : ''}"></i>
                 </button>
 
                 <!-- Discount Badge -->
@@ -2155,6 +2457,7 @@
         wireBrokenImageFallbacks(grid);
       }
 
+      state.justSavedHeartId = '';
       refreshIcons();
     }
 
@@ -2459,7 +2762,17 @@
 
       updateDealModalSaveButton(deal.id);
       updateDealModalBagButton(deal.id);
-      modal.classList.remove('hidden');
+      const sheet = document.getElementById('dealModalSheet');
+      if (sheet) sheet.style.transform = '';
+      modal.classList.add('is-entering');
+      modal.classList.remove('is-open', 'hidden');
+      void modal.offsetWidth;
+      requestAnimationFrame(() => {
+        modal.classList.remove('is-entering');
+        modal.classList.add('is-open');
+      });
+      setOverlayBackgroundRecede(true);
+      pushOverlayHistory('modal');
       refreshIcons();
       document.getElementById('closeDealModalBtn').focus();
 
@@ -2494,9 +2807,54 @@
       refreshIcons();
     }
 
-    function closeDealModal() {
+    function setOverlayBackgroundRecede(open) {
+      const shell = document.getElementById('appShell');
+      if (shell) shell.classList.toggle('sheet-open', !!open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
+    function pushOverlayHistory(kind) {
+      state.activeOverlay = kind;
+      if (state.overlayPushedHistory) return;
+      try {
+        window.history.pushState({ weWorthitOverlay: kind }, '');
+        state.overlayPushedHistory = true;
+      } catch (e) {}
+    }
+
+    function popOverlayHistoryIfNeeded(fromPopState) {
+      state.activeOverlay = '';
+      if (fromPopState) {
+        state.overlayPushedHistory = false;
+        return;
+      }
+      if (state.overlayPushedHistory) {
+        state.overlayPushedHistory = false;
+        try {
+          if (window.history.state && window.history.state.weWorthitOverlay) {
+            window.history.back();
+          }
+        } catch (e) {}
+      }
+    }
+
+    function closeDealModal(fromPopState = false) {
+      const modal = document.getElementById('dealModal');
+      if (modal.classList.contains('hidden')) return;
       state.activeModalDealId = '';
-      document.getElementById('dealModal').classList.add('hidden');
+      modal.classList.remove('is-open');
+      modal.classList.add('is-entering');
+      const sheet = document.getElementById('dealModalSheet');
+      const delay = MOTION.prefersReduced() ? 160 : 280;
+      setOverlayBackgroundRecede(state.drawerOpen);
+      popOverlayHistoryIfNeeded(fromPopState);
+      setTimeout(() => {
+        if (!state.activeModalDealId) {
+          modal.classList.add('hidden');
+          modal.classList.remove('is-entering');
+          if (sheet) sheet.style.transform = '';
+        }
+      }, delay);
     }
 
     /* Slide-Over Deal Bag & Wishlist Drawer */
@@ -2505,20 +2863,83 @@
       state.drawerTab = tab === 'saved' ? 'saved' : 'bag';
       const drawer = document.getElementById('bagDrawer');
       const backdrop = document.getElementById('bagDrawerBackdrop');
+      drawer.style.transform = '';
       backdrop.classList.remove('hidden');
+      backdrop.classList.add('is-entering');
+      void backdrop.offsetWidth;
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('is-entering');
+        backdrop.classList.add('is-open');
+      });
       drawer.classList.remove('drawer-closed');
       drawer.classList.add('drawer-open');
+      setOverlayBackgroundRecede(true);
+      pushOverlayHistory('drawer');
       renderBagDrawer();
       document.getElementById('closeBagDrawerBtn').focus();
     }
 
-    function closeBagDrawer() {
+    function closeBagDrawer(fromPopState = false) {
+      if (!state.drawerOpen) return;
       state.drawerOpen = false;
       const drawer = document.getElementById('bagDrawer');
       const backdrop = document.getElementById('bagDrawerBackdrop');
+      drawer.style.transform = '';
       drawer.classList.remove('drawer-open');
       drawer.classList.add('drawer-closed');
-      backdrop.classList.add('hidden');
+      backdrop.classList.remove('is-open');
+      backdrop.classList.add('is-entering');
+      setOverlayBackgroundRecede(Boolean(state.activeModalDealId));
+      popOverlayHistoryIfNeeded(fromPopState);
+      setTimeout(() => {
+        if (!state.drawerOpen) {
+          backdrop.classList.add('hidden');
+          backdrop.classList.remove('is-entering');
+        }
+      }, MOTION.prefersReduced() ? 160 : 280);
+    }
+
+    /* Pointer/Touch Drag-to-Dismiss for mobile bottom sheets */
+    function wireDragToDismiss(handleEl, sheetEl, onDismiss) {
+      if (!handleEl || !sheetEl) return;
+      let dragging = false;
+      let startY = 0;
+      let startT = 0;
+      let lastY = 0;
+
+      const onDown = (e) => {
+        if (window.innerWidth >= 640) return;
+        dragging = true;
+        startY = e.clientY;
+        lastY = e.clientY;
+        startT = Date.now();
+        sheetEl.style.transition = 'none';
+        try { handleEl.setPointerCapture(e.pointerId); } catch (err) {}
+      };
+      const onMove = (e) => {
+        if (!dragging) return;
+        lastY = e.clientY;
+        const dy = e.clientY - startY;
+        const offset = dy > 0 ? dy : dy * 0.2;
+        sheetEl.style.transform = `translateY(${Math.round(offset)}px)`;
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        const dy = lastY - startY;
+        const dt = Math.max(1, Date.now() - startT);
+        const velocity = dy / dt;
+        sheetEl.style.transition = '';
+        if (dy > 100 || (dy > 45 && velocity > 0.45)) {
+          onDismiss();
+        } else {
+          sheetEl.style.transform = '';
+        }
+      };
+      handleEl.addEventListener('pointerdown', onDown);
+      handleEl.addEventListener('pointermove', onMove);
+      handleEl.addEventListener('pointerup', onUp);
+      handleEl.addEventListener('pointercancel', onUp);
     }
 
     function getActiveDrawerDeals() {
@@ -2626,10 +3047,10 @@
 
         const total = items.reduce((acc, d) => acc + positiveNum(d.price), 0);
         const totalSavings = items.reduce((acc, d) => acc + Math.max(0, positiveNum(d.mrp) - positiveNum(d.price)), 0);
-        document.getElementById('bagDrawerTotal').textContent = formatINR(total);
+        rollNumberText(document.getElementById('bagDrawerTotal'), formatINR(total));
         const savRow = document.getElementById('bagDrawerSavingsRow');
         if (totalSavings > 0) {
-          document.getElementById('bagDrawerSavings').textContent = formatINR(totalSavings);
+          rollNumberText(document.getElementById('bagDrawerSavings'), formatINR(totalSavings));
           savRow.classList.remove('hidden');
         } else {
           savRow.classList.add('hidden');
@@ -2640,27 +3061,39 @@
     }
 
     function toggleSavedDeal(id) {
-      if (state.savedIds.has(id)) {
+      const wasSaved = state.savedIds.has(id);
+      if (wasSaved) {
         state.savedIds.delete(id);
-        showToast('Removed from wishlist');
       } else {
         state.savedIds.add(id);
-        showToast('Saved to wishlist');
+        state.justSavedHeartId = id;
       }
-      persistSavedIds();
+      const persisted = persistSavedIds();
+      if (!persisted) {
+        // Roll back optimistically toggled state when save fails
+        if (wasSaved) state.savedIds.add(id);
+        else state.savedIds.delete(id);
+        state.justSavedHeartId = '';
+        showToast('Could not save — browser storage unavailable');
+      } else {
+        showToast(wasSaved ? 'Removed from wishlist' : 'Saved to wishlist');
+      }
       renderAll();
       if (state.activeModalDealId === id) updateDealModalSaveButton(id);
     }
 
     function toggleBagDeal(id) {
-      if (state.bagIds.has(id)) {
-        state.bagIds.delete(id);
-        showToast('Removed from Deal Bag');
+      const wasInBag = state.bagIds.has(id);
+      if (wasInBag) state.bagIds.delete(id);
+      else state.bagIds.add(id);
+      const persisted = persistBagIds();
+      if (!persisted) {
+        if (wasInBag) state.bagIds.add(id);
+        else state.bagIds.delete(id);
+        showToast('Could not update Deal Bag — storage unavailable');
       } else {
-        state.bagIds.add(id);
-        showToast('Added to Deal Bag');
+        showToast(wasInBag ? 'Removed from Deal Bag' : 'Added to Deal Bag');
       }
-      persistBagIds();
       renderAll();
       if (state.activeModalDealId === id) updateDealModalBagButton(id);
     }
@@ -2732,9 +3165,20 @@
     /* Event Wiring */
     document.getElementById('searchForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      state.searchQuery = document.getElementById('searchInput').value.trim();
-      state.showSavedOnly = false;
-      renderAll();
+      const btn = document.getElementById('searchSubmitBtn');
+      const query = document.getElementById('searchInput').value.trim();
+      runButtonFeedback(btn, {
+        busyLabel: 'Finding…',
+        doneLabel: 'Found',
+        minBusyMs: 180,
+        holdMs: 700,
+        action: () => {
+          state.searchQuery = query;
+          state.showSavedOnly = false;
+          state.animateCardsNext = true;
+          renderAll();
+        }
+      });
     });
 
     document.getElementById('searchInput').addEventListener('input', (e) => {
@@ -2831,8 +3275,16 @@
     });
 
     document.getElementById('openBagBtn').addEventListener('click', () => openBagDrawer('bag'));
-    document.getElementById('closeBagDrawerBtn').addEventListener('click', closeBagDrawer);
-    document.getElementById('bagDrawerBackdrop').addEventListener('click', closeBagDrawer);
+    document.getElementById('closeBagDrawerBtn').addEventListener('click', () => closeBagDrawer(false));
+    document.getElementById('bagDrawerBackdrop').addEventListener('click', () => closeBagDrawer(false));
+    wireDragToDismiss(document.getElementById('bagDrawerHandle'), document.getElementById('bagDrawer'), () => closeBagDrawer(false));
+    wireDragToDismiss(document.getElementById('dealModalHandle'), document.getElementById('dealModalSheet'), () => closeDealModal(false));
+
+    window.addEventListener('popstate', () => {
+      if (state.drawerOpen) closeBagDrawer(true);
+      else if (state.activeModalDealId) closeDealModal(true);
+    });
+    window.addEventListener('resize', () => positionCategoryPill(false));
     document.getElementById('drawerTabBag').addEventListener('click', () => {
       state.drawerTab = 'bag';
       renderBagDrawer();
@@ -2874,13 +3326,13 @@
       if (openBtn) {
         const deal = findDealById(openBtn.getAttribute('data-drawer-open-deal'));
         if (deal) {
-          closeBagDrawer();
+          closeBagDrawer(true);
           openDealModal(deal);
         }
       }
     });
 
-    document.getElementById('copyBagLinksBtn').addEventListener('click', () => {
+    document.getElementById('copyBagLinksBtn').addEventListener('click', (e) => {
       const items = getActiveDrawerDeals();
       if (items.length === 0) return;
       const lines = items.map((d) => {
@@ -2888,7 +3340,13 @@
         return `• ${d.title} (${formatINR(d.price)}, ${d.store}): ${u}`;
       });
       lines.push(`#Ad • Prices change frequently (tag: ${state.config.AMAZON_TAG || 'worthit07e-21'})`);
-      copyToClipboard(lines.join('\n'), `Copied ${items.length} deal link${items.length === 1 ? '' : 's'}!`);
+      runButtonFeedback(e.currentTarget, {
+        busyLabel: 'Copying…',
+        doneLabel: 'Copied',
+        minBusyMs: 120,
+        holdMs: 1300,
+        action: () => copyToClipboard(lines.join('\n'), `Copied ${items.length} deal link${items.length === 1 ? '' : 's'}!`)
+      });
     });
 
     document.getElementById('clearBagBtn').addEventListener('click', () => {
@@ -2937,9 +3395,9 @@
       copyToClipboard(bio, 'Bio text copied!');
     });
 
-    document.getElementById('closeDealModalBtn').addEventListener('click', closeDealModal);
+    document.getElementById('closeDealModalBtn').addEventListener('click', () => closeDealModal(false));
     document.getElementById('dealModal').addEventListener('click', (e) => {
-      if (e.target.id === 'dealModal') closeDealModal();
+      if (e.target.id === 'dealModal') closeDealModal(false);
     });
 
     document.getElementById('dealModalSaveBtn').addEventListener('click', () => {
@@ -2950,14 +3408,28 @@
       if (state.activeModalDealId) toggleBagDeal(state.activeModalDealId);
     });
 
-    document.getElementById('dealModalCopyLinkBtn').addEventListener('click', () => {
+    document.getElementById('dealModalCopyLinkBtn').addEventListener('click', (e) => {
       if (!state.activeModalDealId) return;
-      copyToClipboard(buildDealDeepLink(state.activeModalDealId), 'Deep link copied!');
+      const url = buildDealDeepLink(state.activeModalDealId);
+      runButtonFeedback(e.currentTarget, {
+        busyLabel: 'Copying…',
+        doneLabel: 'Copied',
+        minBusyMs: 100,
+        holdMs: 1200,
+        action: () => copyToClipboard(url, 'Deep link copied!')
+      });
     });
 
-    document.getElementById('dealModalCopyCouponBtn').addEventListener('click', () => {
+    document.getElementById('dealModalCopyCouponBtn').addEventListener('click', (e) => {
       const code = document.getElementById('dealModalCouponCode').textContent.trim();
-      if (code) copyToClipboard(code, `Coupon ${code} copied!`);
+      if (!code) return;
+      runButtonFeedback(e.currentTarget, {
+        busyLabel: 'Copying…',
+        doneLabel: 'Copied',
+        minBusyMs: 100,
+        holdMs: 1400,
+        action: () => copyToClipboard(code, `Coupon ${code} copied!`)
+      });
     });
 
     document.addEventListener('keydown', (e) => {
@@ -3028,10 +3500,20 @@
       }
       const refreshBtn = document.getElementById('refreshDealsBtn');
       if (refreshBtn) refreshBtn.classList.add('animate-spin');
+
+      // Show exact-size skeleton cards ONLY if Supabase takes >= 200ms
+      let showedSkeleton = false;
+      const skelTimer = setTimeout(() => {
+        showedSkeleton = true;
+        renderSkeletonGrid(4);
+      }, MOTION.skeletonDelay);
+
       try {
         const liveDeals = await fetchSupabaseDeals(state.config);
+        clearTimeout(skelTimer);
         state.isLive = true;
         state.historyCache.clear();
+        state.animateCardsNext = showedSkeleton || manual;
         if (liveDeals.length > 0) {
           state.deals = liveDeals;
           if (manual) showToast(`Synced ${liveDeals.length} live deal${liveDeals.length === 1 ? '' : 's'}!`);
@@ -3042,7 +3524,10 @@
         }
         renderAll();
       } catch (err) {
+        clearTimeout(skelTimer);
         state.isLive = false;
+        if (!state.deals.length) state.deals = buildDemoDeals();
+        state.animateCardsNext = showedSkeleton;
         renderAll();
         if (manual) showToast('Sync failed — check RLS policy or internet');
       } finally {
@@ -3056,10 +3541,16 @@
 
     /* Initial Boot */
     async function init() {
-      state.deals = buildDemoDeals();
-      renderAll();
       if (state.config.SUPABASE_URL && state.config.SUPABASE_ANON_KEY) {
+        renderStatusUI();
+        renderCategoryTabs();
+        renderStoreFilterPills();
+        renderDiscountFilterPills();
         await syncLiveDeals(false);
+      } else {
+        state.deals = buildDemoDeals();
+        state.animateCardsNext = true;
+        renderAll();
       }
       if (state.pendingDeepLinkId) {
         handleDeepLink(state.pendingDeepLinkId);
