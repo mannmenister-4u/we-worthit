@@ -78,66 +78,115 @@
     .tabular-nums {
       font-variant-numeric: tabular-nums;
     }
+    /* Consistent minimal 1.5px stroke icons matching text cap-height */
+    svg.lucide {
+      stroke-width: 1.5;
+      flex-shrink: 0;
+    }
+    .icon-cap {
+      width: 0.95em;
+      height: 0.95em;
+    }
+    /* Primary category segmented track (single solid sliding pill) */
+    .tab-track {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background-color: #e9eef4;
+      padding: 4px;
+      border-radius: 14px;
+    }
+    .tab-pill {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      border-radius: 10px;
+      background-color: #0f172a;
+      pointer-events: none;
+      z-index: 0;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.16);
+      opacity: 0;
+    }
+    .cat-tab {
+      position: relative;
+      z-index: 1;
+    }
+    /* Subtle underline filter toggles (no pill soup) */
+    .filter-tab {
+      position: relative;
+      border-bottom: 2px solid transparent;
+    }
+    .filter-tab[aria-pressed="true"] {
+      color: #0f172a;
+      border-bottom-color: #047857;
+    }
+    /* Touch-friendly minimum target utility */
+    .tap-target {
+      min-width: 44px;
+      min-height: 44px;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+  <div id="appShell" class="app-shell min-h-screen flex flex-col">
 
   <!-- Sticky Top Header -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
       <!-- Brand -->
-      <a href="#top" id="brandHome" class="flex items-center gap-2.5 min-w-0 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+      <a href="#top" id="brandHome" class="flex items-center gap-2.5 min-w-0 shrink-0 min-h-[44px]">
+        <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm shrink-0">
           <i data-lucide="badge-check" class="w-5 h-5"></i>
         </div>
         <div class="leading-tight">
           <div class="font-extrabold text-base tracking-tight text-slate-900">We Worthit</div>
-          <div class="text-[11px] font-medium text-slate-500 hidden sm:block">Smart Deals &amp; Price Finder</div>
+          <div class="text-[11px] font-medium text-slate-600 hidden sm:block">Smart Deals &amp; Price Finder</div>
         </div>
       </a>
 
       <!-- Right Controls -->
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button
           id="refreshDealsBtn"
           type="button"
-          class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-emerald-600 transition cursor-pointer"
+          class="tap-target inline-flex items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-emerald-700 transition cursor-pointer"
           aria-label="Refresh live deals from Supabase"
           title="Refresh live deals"
         >
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+          <i data-lucide="refresh-cw" class="w-[18px] h-[18px]"></i>
         </button>
 
         <button
           id="openConfigBtn"
           type="button"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
+          class="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100"
           title="Manage Supabase connection"
         >
-          <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-600 shrink-0"></span>
           <span id="statusLabel">Connecting…</span>
         </button>
 
         <button
           id="savedFilterBtn"
           type="button"
-          class="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+          class="tap-target relative inline-flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 transition cursor-pointer"
           aria-label="Filter saved wishlist"
           title="Saved Wishlist"
         >
-          <i data-lucide="heart" class="w-4 h-4"></i>
-          <span id="savedCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
+          <i data-lucide="heart" class="w-[18px] h-[18px]"></i>
+          <span id="savedCount" class="hidden absolute top-1.5 right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
         </button>
 
         <button
           id="openBagBtn"
           type="button"
-          class="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-emerald-700 transition cursor-pointer"
+          class="tap-target relative inline-flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 hover:text-emerald-700 transition cursor-pointer"
           aria-label="Open Deal Bag"
           title="Deal Bag"
         >
-          <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-          <span id="bagCount" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
+          <i data-lucide="shopping-bag" class="w-[18px] h-[18px]"></i>
+          <span id="bagCount" class="hidden absolute top-1.5 right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-emerald-700 text-white text-[10px] font-bold flex items-center justify-center tabular-nums">0</span>
         </button>
 
         <a
@@ -145,9 +194,10 @@
           href="https://t.me/AffordZone_bot"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
+          aria-label="Open @AffordZone_bot on Telegram"
+          class="tap-target inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
         >
-          <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          <i data-lucide="send" class="w-4 h-4"></i>
           <span class="hidden sm:inline">Telegram Bot</span>
         </a>
       </div>
@@ -158,74 +208,80 @@
   <main id="top" class="flex-1">
     <!-- Hero + Search -->
     <section class="bg-gradient-to-b from-white via-white to-[#f4f6f9] border-b border-slate-200/70">
-      <div class="max-w-4xl mx-auto px-4 pt-8 pb-7 sm:pt-10 sm:pb-9 text-center">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold mb-4">
-          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-          <span>Daily verified deals • Amazon, Flipkart &amp; Meesho</span>
-        </div>
+      <div class="max-w-4xl mx-auto px-4 pt-7 pb-6 sm:pt-10 sm:pb-8 text-center">
+        <p class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 mb-3 tracking-wide">
+          <i data-lucide="check-circle-2" class="icon-cap"></i>
+          <span>Verified daily across Amazon.in, Flipkart &amp; Meesho</span>
+        </p>
 
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mb-2.5">
-          Check if it’s actually <span class="text-emerald-600">worth it.</span>
+          Check if it’s actually <span class="text-emerald-700">worth it.</span>
         </h1>
-        <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto mb-6">
-          Search our curated deals first—or let the AI Finder generate an instant tagged Amazon link or ask our Telegram bot.
+        <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto mb-5">
+          Compare live prices first—or let the AI Finder build a tagged Amazon.in link or ask <code>@AffordZone_bot</code>.
         </p>
 
         <!-- Search Bar -->
         <form id="searchForm" class="relative max-w-2xl mx-auto">
-          <div class="flex items-center bg-white border-2 border-slate-200 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/10 rounded-2xl shadow-sm transition px-3.5 py-2 gap-2">
-            <i data-lucide="search" class="w-5 h-5 text-slate-400 shrink-0"></i>
+          <div class="flex items-center bg-white border border-slate-300 focus-within:border-emerald-700 focus-within:ring-4 focus-within:ring-emerald-700/10 rounded-2xl shadow-sm transition px-3 py-1.5 gap-1.5">
+            <i data-lucide="search" class="w-5 h-5 text-slate-500 ml-1 shrink-0"></i>
             <input
               id="searchInput"
               type="search"
               autocomplete="off"
               placeholder="Find any product — Instant Geyser, gadgets, etc."
-              class="w-full bg-transparent outline-none text-sm sm:text-base text-slate-900 placeholder:text-slate-400"
+              class="w-full min-h-[44px] bg-transparent outline-none text-sm sm:text-base text-slate-900 placeholder:text-slate-500"
             />
             <button
               id="clearSearchBtn"
               type="button"
-              class="hidden p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+              class="hidden tap-target inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer"
               aria-label="Clear search"
             >
               <i data-lucide="x" class="w-4 h-4"></i>
             </button>
             <button
+              id="searchSubmitBtn"
               type="submit"
-              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shrink-0 cursor-pointer"
+              class="min-h-[44px] px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold transition shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5"
             >
-              Search
+              <span id="searchSubmitLabel">Search</span>
             </button>
           </div>
         </form>
 
-        <!-- Quick Search Chips -->
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
-          <span class="text-slate-400 font-medium">Try:</span>
-          <button type="button" data-quick-query="Instant Geyser" class="quick-chip px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-medium transition cursor-pointer">Instant Geyser</button>
-          <button type="button" data-quick-query="Earbuds" class="quick-chip px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-medium transition cursor-pointer">Earbuds</button>
-          <button type="button" data-quick-query="under 999" class="quick-chip px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-medium transition cursor-pointer">Under ₹999</button>
-          <button type="button" data-quick-query="Kitchen" class="quick-chip px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-medium transition cursor-pointer">Kitchen</button>
-          <button type="button" data-quick-query="Air Fryer" class="quick-chip px-3 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-700 font-medium transition cursor-pointer">Air Fryer (Test AI Finder)</button>
+        <!-- Quick Search Ghost Links -->
+        <div class="mt-2.5 flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-xs">
+          <span class="text-slate-500 font-medium mr-1">Try:</span>
+          <button type="button" data-quick-query="Instant Geyser" class="quick-chip min-h-[44px] px-2.5 inline-flex items-center text-slate-600 hover:text-emerald-700 hover:underline underline-offset-4 font-medium transition cursor-pointer">Instant Geyser</button>
+          <button type="button" data-quick-query="Earbuds" class="quick-chip min-h-[44px] px-2.5 inline-flex items-center text-slate-600 hover:text-emerald-700 hover:underline underline-offset-4 font-medium transition cursor-pointer">Earbuds</button>
+          <button type="button" data-quick-query="under 999" class="quick-chip min-h-[44px] px-2.5 inline-flex items-center text-slate-600 hover:text-emerald-700 hover:underline underline-offset-4 font-medium transition cursor-pointer">Under ₹999</button>
+          <button type="button" data-quick-query="Kitchen" class="quick-chip min-h-[44px] px-2.5 inline-flex items-center text-slate-600 hover:text-emerald-700 hover:underline underline-offset-4 font-medium transition cursor-pointer">Kitchen</button>
+          <button type="button" data-quick-query="Air Fryer" class="quick-chip min-h-[44px] px-2.5 inline-flex items-center text-slate-600 hover:text-emerald-700 hover:underline underline-offset-4 font-medium transition cursor-pointer">Air Fryer</button>
         </div>
       </div>
     </section>
 
     <!-- Category Tabs & Toolbar -->
-    <section class="max-w-6xl mx-auto px-4 pt-6 pb-3">
+    <section class="max-w-6xl mx-auto px-4 pt-5 pb-2">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <!-- Category Tabs -->
-        <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-          <!-- Populated by JS -->
+        <!-- Primary Category Track (single solid sliding pill) -->
+        <div class="overflow-x-auto no-scrollbar max-w-full">
+          <div id="categoryTabsTrack" class="tab-track" role="tablist" aria-label="Deal categories">
+            <span id="categorySlidingPill" class="tab-pill" aria-hidden="true"></span>
+            <div id="categoryTabs" class="flex items-center gap-0.5 relative z-10">
+              <!-- Populated by JS -->
+            </div>
+          </div>
         </div>
 
         <!-- Sort + Result count -->
         <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-          <span id="resultsCount" class="text-xs font-semibold text-slate-500 tabular-nums">6 deals</span>
+          <span id="resultsCount" class="text-xs font-semibold text-slate-600 tabular-nums">6 deals</span>
           <select
             id="sortSelect"
             aria-label="Sort deals"
-            class="text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-emerald-500 cursor-pointer"
+            class="min-h-[44px] text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-xl px-3 outline-none focus:border-emerald-700 cursor-pointer"
           >
             <option value="featured">Sort: Featured</option>
             <option value="drop">Biggest Real Price Drop (₹)</option>
@@ -236,26 +292,26 @@
         </div>
       </div>
 
-      <!-- Secondary Filter Bar: Store Filters + Discount-Tier Pills -->
-      <div class="mt-3 flex flex-col md:flex-row md:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-200/70">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mr-1 shrink-0">Store</span>
-          <div id="storeFilterPills" class="flex items-center gap-1.5">
+      <!-- Secondary Filter Bar (calm underline toggles, zero pill soup) -->
+      <div class="mt-2.5 flex flex-col md:flex-row md:items-center justify-between gap-1 md:gap-4 border-b border-slate-200">
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mr-2 shrink-0">Store</span>
+          <div id="storeFilterPills" class="flex items-center gap-1">
             <!-- Populated by JS -->
           </div>
         </div>
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-400 mr-1 shrink-0">Off</span>
-          <div id="discountFilterPills" class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
+          <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mr-2 shrink-0">Off</span>
+          <div id="discountFilterPills" class="flex items-center gap-1">
             <!-- Populated by JS -->
           </div>
           <button
             id="clearAllFiltersBtn"
             type="button"
-            class="hidden ml-1 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition whitespace-nowrap cursor-pointer shrink-0"
+            class="hidden ml-2 min-h-[44px] px-2.5 inline-flex items-center gap-1 text-xs font-semibold text-rose-700 hover:underline underline-offset-4 transition whitespace-nowrap cursor-pointer shrink-0"
           >
-            <i data-lucide="x" class="w-3 h-3"></i>
-            <span>Clear</span>
+            <i data-lucide="x" class="icon-cap"></i>
+            <span>Reset</span>
           </button>
         </div>
       </div>
@@ -278,7 +334,7 @@
               href="https://www.amazon.in/?tag=worthit07e-21"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold transition"
+              class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold transition"
             >
               <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
               <span>Amazon Tagged</span>
@@ -288,14 +344,14 @@
               href="https://www.flipkart.com"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
+              class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
             >
               <span>Flipkart Search</span>
             </a>
             <button
               id="copyTaggedBtn"
               type="button"
-              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer"
+              class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer"
             >
               <i data-lucide="copy" class="w-3.5 h-3.5"></i>
               <span>Copy Link</span>
@@ -305,7 +361,7 @@
               href="https://t.me/AffordZone_bot"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
+              class="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition"
             >
               <i data-lucide="send" class="w-3.5 h-3.5"></i>
               <span>Ask Bot</span>
@@ -448,69 +504,74 @@
     <div class="max-w-6xl mx-auto px-4 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div>
         <div class="font-bold text-white text-sm">We Worthit</div>
-        <p class="text-xs text-slate-400 mt-1 max-w-md">
+        <p class="text-xs text-slate-300 mt-1 max-w-md">
           #Ad • Prices and availability change frequently. As an Amazon Associate (<code>worthit07e-21</code>), we may earn a small commission from qualifying purchases at no extra cost to you.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <button id="copyBioBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer">
-          <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+        <button id="copyBioBtn" type="button" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer">
+          <i data-lucide="link-2" class="w-4 h-4"></i>
           <span>Copy Bio Text</span>
         </button>
-        <button id="footerConfigBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer">
-          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+        <button id="footerConfigBtn" type="button" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold transition cursor-pointer">
+          <i data-lucide="database" class="w-4 h-4"></i>
           <span>Supabase Setup</span>
         </button>
       </div>
     </div>
   </footer>
+  </div><!-- /#appShell -->
 
-  <!-- Deal Detail / Deep-Link Spotlight Modal -->
-  <div id="dealModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
-    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+  <!-- Deal Detail / Deep-Link Spotlight Modal (bottom sheet on mobile) -->
+  <div id="dealModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="dealModalTitle">
+    <div id="dealModalSheet" class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden max-h-[92vh] flex flex-col">
+      <!-- Mobile drag handle -->
+      <div id="dealModalHandle" class="sm:hidden flex justify-center pt-2.5 pb-1 cursor-grab active:cursor-grabbing touch-none shrink-0" aria-hidden="true">
+        <span class="w-10 h-1 rounded-full bg-slate-300"></span>
+      </div>
+      <div class="px-5 py-2.5 sm:py-3 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="dealModalStoreBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm">Store</span>
+          <span id="dealModalStoreBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border">Store</span>
           <span id="dealModalCategory" class="text-xs font-semibold text-emerald-700 truncate">Category</span>
-          <span id="dealModalStockBadge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border"></span>
+          <span id="dealModalStockBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium border"></span>
         </div>
-        <button id="closeDealModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0" aria-label="Close deal details">
+        <button id="closeDealModalBtn" type="button" class="tap-target inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer shrink-0" aria-label="Close deal details">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="overflow-y-auto flex-1">
+      <div id="dealModalScroll" class="overflow-y-auto flex-1 overscroll-contain">
         <div id="dealModalMedia" class="relative w-full h-44 sm:h-52 shrink-0 bg-slate-100 overflow-hidden"></div>
 
         <div class="p-5 space-y-4">
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
-              <span id="dealModalDiscount" class="hidden inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold"></span>
-              <span id="dealModalDropChip" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold tabular-nums"></span>
-              <span id="dealModalBadge" class="hidden inline-flex items-center px-2 py-0.5 rounded-lg bg-slate-900 text-white text-[10px] font-semibold"></span>
+              <span id="dealModalDiscount" class="hidden inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-700 text-white text-[11px] font-bold tabular-nums"></span>
+              <span id="dealModalDropChip" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold tabular-nums"></span>
+              <span id="dealModalBadge" class="hidden inline-flex items-center px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-semibold"></span>
             </div>
             <h2 id="dealModalTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h2>
             <p id="dealModalNote" class="text-sm text-slate-600 mt-1"></p>
-            <div id="dealModalMobileMeta" class="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
-              <span id="dealModalStockInline" class="inline-flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border"></span>
+            <div id="dealModalMobileMeta" class="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+              <span id="dealModalStockInline" class="inline-flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium border"></span>
               <span id="dealModalLastChecked" class="inline-flex items-center gap-1"></span>
             </div>
           </div>
 
           <div class="flex flex-wrap items-end justify-between gap-3 pt-3 border-t border-slate-100">
             <div>
-              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Best Verified Price</div>
+              <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Best Verified Price</div>
               <div class="flex items-baseline gap-2.5 mt-0.5">
                 <span id="dealModalPrice" class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-none tabular-nums"></span>
-                <span id="dealModalMrp" class="hidden text-sm text-slate-400 line-through tabular-nums"></span>
+                <span id="dealModalMrp" class="hidden text-sm text-slate-500 line-through tabular-nums"></span>
               </div>
             </div>
             <div class="flex items-center gap-2">
-              <button id="dealModalSaveBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer">
+              <button id="dealModalSaveBtn" type="button" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer">
                 <i data-lucide="heart" class="w-4 h-4"></i>
                 <span>Save</span>
               </button>
-              <button id="dealModalBagBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition cursor-pointer">
+              <button id="dealModalBagBtn" type="button" class="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition cursor-pointer">
                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                 <span>Add to Bag</span>
               </button>
@@ -520,14 +581,14 @@
           <!-- Optional Coupon Code Row -->
           <div id="dealModalCouponRow" class="hidden rounded-xl bg-emerald-50 border border-dashed border-emerald-300 px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">Coupon Code</div>
+              <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-800">Coupon Code</div>
               <div class="flex items-center gap-2 mt-0.5">
-                <code id="dealModalCouponCode" class="text-sm font-extrabold font-mono text-emerald-900"></code>
-                <span id="dealModalCouponNote" class="text-[11px] text-emerald-800 truncate"></span>
+                <code id="dealModalCouponCode" class="text-sm font-extrabold font-mono text-emerald-950"></code>
+                <span id="dealModalCouponNote" class="text-xs text-emerald-800 truncate"></span>
               </div>
             </div>
-            <button id="dealModalCopyCouponBtn" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 cursor-pointer">
-              Copy
+            <button id="dealModalCopyCouponBtn" type="button" class="min-h-[44px] min-w-[76px] px-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shrink-0 cursor-pointer inline-flex items-center justify-center gap-1.5">
+              <span>Copy</span>
             </button>
           </div>
 
@@ -535,7 +596,7 @@
           <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
             <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600">Compare Prices Across Stores</span>
-              <span class="text-[10px] font-medium text-slate-400">All outbound links tagged • #Ad</span>
+              <span class="text-[11px] font-medium text-slate-500">Tagged • #Ad</span>
             </div>
             <div id="dealModalCompareList" class="divide-y divide-slate-100">
               <!-- Populated by JS -->
@@ -544,9 +605,9 @@
 
           <!-- Price History Sparkline & Snapshots -->
           <div id="dealModalHistoryRow" class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
               <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600">Price History</span>
-              <span id="dealModalHistoryMeta" class="text-[10px] font-medium text-slate-500"></span>
+              <span id="dealModalHistoryMeta" class="text-[11px] font-medium text-slate-600"></span>
             </div>
             <div id="dealModalSparkline"></div>
             <div id="dealModalHistoryStats" class="hidden mt-2.5 grid grid-cols-3 gap-2 text-center"></div>
@@ -554,20 +615,20 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <a id="dealModalPrimaryCta" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[170px] inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-sm font-bold transition">
+            <a id="dealModalPrimaryCta" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[170px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-sm font-bold transition">
               <span id="dealModalPrimaryCtaLabel">Check Price</span>
               <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </a>
-            <a id="dealModalAmazonCompare" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold transition whitespace-nowrap">
-              <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+            <a id="dealModalAmazonCompare" href="#" target="_blank" rel="noopener noreferrer" class="hidden min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold transition whitespace-nowrap">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
               <span>Compare Amazon.in</span>
             </a>
-            <button id="dealModalCopyLinkBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer">
-              <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
-              <span>Copy Deep Link</span>
+            <button id="dealModalCopyLinkBtn" type="button" class="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer">
+              <i data-lucide="link-2" class="w-4 h-4"></i>
+              <span>Copy Link</span>
             </button>
           </div>
-          <p class="text-[11px] text-slate-400">
+          <p class="text-[11px] text-slate-500 pb-2">
             #Ad • Prices &amp; availability change frequently. Amazon links include affiliate tag <code>worthit07e-21</code>.
           </p>
         </div>
@@ -575,65 +636,69 @@
     </div>
   </div>
 
-  <!-- Slide-Over Deal Bag & Wishlist Drawer -->
+  <!-- Slide-Over Deal Bag & Wishlist Drawer (bottom sheet on mobile) -->
   <div id="bagDrawerBackdrop" class="hidden fixed inset-0 z-50 modal-backdrop" aria-hidden="true"></div>
   <aside
     id="bagDrawer"
     role="dialog"
     aria-modal="true"
     aria-label="Deal Bag and Saved Wishlist"
-    class="drawer-panel drawer-closed fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col"
+    class="drawer-panel drawer-closed fixed inset-x-0 bottom-0 sm:inset-x-auto sm:top-0 sm:right-0 z-50 max-h-[88vh] sm:max-h-none sm:h-full w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-none shadow-2xl border-t sm:border-t-0 sm:border-l border-slate-200 flex flex-col"
   >
-    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+    <!-- Mobile drag handle -->
+    <div id="bagDrawerHandle" class="sm:hidden flex justify-center pt-2.5 pb-1 cursor-grab active:cursor-grabbing touch-none shrink-0" aria-hidden="true">
+      <span class="w-10 h-1 rounded-full bg-slate-300"></span>
+    </div>
+    <div class="px-5 py-3 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
           <i data-lucide="shopping-bag" class="w-4 h-4"></i>
         </div>
         <div class="min-w-0">
           <h2 class="text-sm font-extrabold text-slate-900 leading-tight">Deal Bag &amp; Wishlist</h2>
-          <p class="text-[11px] text-slate-500">Outbound links • #Ad • tag: <code>worthit07e-21</code></p>
+          <p class="text-[11px] text-slate-600">Outbound links • #Ad • tag: <code>worthit07e-21</code></p>
         </div>
       </div>
-      <button id="closeBagDrawerBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Close Deal Bag">
+      <button id="closeBagDrawerBtn" type="button" class="tap-target inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 cursor-pointer" aria-label="Close Deal Bag">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
     </div>
 
     <!-- Tabs inside Drawer -->
     <div class="px-5 pt-3 pb-2 border-b border-slate-100 flex items-center gap-2 shrink-0">
-      <button id="drawerTabBag" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+      <button id="drawerTabBag" type="button" class="flex-1 min-h-[44px] px-3 rounded-xl text-xs font-bold border transition cursor-pointer">
         Deal Bag (<span id="drawerBagCount" class="tabular-nums">0</span>)
       </button>
-      <button id="drawerTabSaved" type="button" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer">
+      <button id="drawerTabSaved" type="button" class="flex-1 min-h-[44px] px-3 rounded-xl text-xs font-bold border transition cursor-pointer">
         Wishlist (<span id="drawerSavedCount" class="tabular-nums">0</span>)
       </button>
     </div>
 
     <!-- Drawer Items -->
-    <div id="bagDrawerList" class="flex-1 overflow-y-auto px-5 py-4 space-y-3">
+    <div id="bagDrawerList" class="flex-1 overflow-y-auto px-5 py-4 space-y-3 overscroll-contain">
       <!-- Populated by JS -->
     </div>
 
     <!-- Drawer Footer Summary -->
     <div id="bagDrawerFooter" class="px-5 py-4 border-t border-slate-200 bg-slate-50 shrink-0 space-y-3">
       <div class="flex items-center justify-between text-xs">
-        <span class="text-slate-500 font-medium">Estimated Total</span>
+        <span class="text-slate-600 font-medium">Estimated Total</span>
         <span id="bagDrawerTotal" class="text-base font-extrabold text-slate-900 tabular-nums">₹0</span>
       </div>
-      <div id="bagDrawerSavingsRow" class="hidden flex items-center justify-between text-[11px]">
+      <div id="bagDrawerSavingsRow" class="hidden flex items-center justify-between text-xs">
         <span class="text-emerald-700 font-semibold">Estimated Savings vs MRP</span>
         <span id="bagDrawerSavings" class="font-bold text-emerald-700 tabular-nums">₹0</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="copyBagLinksBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition cursor-pointer">
-          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        <button id="copyBagLinksBtn" type="button" class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+          <i data-lucide="copy" class="w-4 h-4"></i>
           <span>Copy All Links</span>
         </button>
-        <button id="clearBagBtn" type="button" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 text-xs font-semibold transition cursor-pointer">
+        <button id="clearBagBtn" type="button" class="min-h-[44px] px-4 rounded-xl border border-slate-300 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 text-slate-700 text-xs font-semibold transition cursor-pointer">
           Clear
         </button>
       </div>
-      <p class="text-[10px] text-slate-400 leading-relaxed">
+      <p class="text-[11px] text-slate-500 leading-relaxed">
         #Ad • Links open directly on Amazon.in (<code>worthit07e-21</code>), Flipkart, or Meesho with tracking params preserved. Prices may change.
       </p>
     </div>
@@ -652,7 +717,7 @@
             <p class="text-[11px] text-slate-500">Step 2 • Sync approved Telegram deals automatically</p>
           </div>
         </div>
-        <button id="closeConfigBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Close modal">
+        <button id="closeConfigBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Close modal">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
@@ -1641,6 +1706,13 @@
       }
     }
 
+    /* Consistent 1.5px stroke SVG icons */
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+      }
+    }
+
     /* Renderers */
     function renderCategoryTabs() {
       const container = document.getElementById('categoryTabs');
@@ -1663,17 +1735,39 @@
           <button
             type="button"
             data-category="${escapeHtml(cat.id)}"
-            class="cat-tab inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap border transition cursor-pointer ${
+            role="tab"
+            aria-selected="${active ? 'true' : 'false'}"
+            class="cat-tab min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-[10px] text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
               active
-                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+                ? 'text-white'
+                : 'text-slate-600 hover:text-slate-900'
             }"
           >
-            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+            <i data-lucide="${cat.icon}" class="icon-cap"></i>
             <span>${escapeHtml(cat.label)}</span>
           </button>
         `;
       }).join('');
+      requestAnimationFrame(() => positionCategoryPill(false));
+    }
+
+    function positionCategoryPill(animate = true) {
+      const pill = document.getElementById('categorySlidingPill');
+      const track = document.getElementById('categoryTabsTrack');
+      const activeTab = track && track.querySelector('.cat-tab[aria-selected="true"]');
+      if (!pill || !track || !activeTab) {
+        if (pill) pill.style.opacity = '0';
+        return;
+      }
+      const trackRect = track.getBoundingClientRect();
+      const tabRect = activeTab.getBoundingClientRect();
+      const x = tabRect.left - trackRect.left;
+      const w = tabRect.width;
+      if (!animate) pill.style.transition = 'none';
+      pill.style.width = `${w}px`;
+      pill.style.transform = `translateX(${x}px)`;
+      pill.style.opacity = '1';
+      if (!animate) void pill.offsetWidth;
     }
 
     function renderStoreFilterPills() {
@@ -1707,14 +1801,15 @@
           <button
             type="button"
             data-store-filter="${escapeHtml(p.id)}"
-            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition cursor-pointer ${
+            aria-pressed="${active ? 'true' : 'false'}"
+            class="filter-tab min-h-[44px] inline-flex items-center gap-1.5 px-2.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
               active
-                ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+                ? 'text-slate-900'
+                : 'text-slate-600 hover:text-slate-900'
             }"
           >
             <span>${escapeHtml(p.label)}</span>
-            <span class="tabular-nums text-[10px] ${active ? 'text-emerald-100' : 'text-slate-400'}">${p.count}</span>
+            <span class="tabular-nums text-[11px] ${active ? 'text-emerald-700 font-bold' : 'text-slate-500'}">${p.count}</span>
           </button>
         `;
       }).join('');
@@ -1729,10 +1824,11 @@
           <button
             type="button"
             data-discount-tier="${tier.value}"
-            class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition cursor-pointer tabular-nums ${
+            aria-pressed="${active ? 'true' : 'false'}"
+            class="filter-tab min-h-[44px] inline-flex items-center px-2.5 text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer tabular-nums ${
               active
-                ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:border-slate-300'
+                ? 'text-slate-900'
+                : 'text-slate-600 hover:text-slate-900'
             }"
           >
             ${escapeHtml(tier.label)}
@@ -1759,12 +1855,12 @@
       if (state.isLive) {
         statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         statusLabel.textContent = 'Supabase Live';
-        openConfigBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100';
+        openConfigBtn.className = 'hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100';
         demoNotice.classList.add('hidden');
       } else {
         statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
         statusLabel.textContent = 'Demo Data';
-        openConfigBtn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
+        openConfigBtn.className = 'hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-xl text-xs font-semibold border transition cursor-pointer bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100';
         demoNotice.classList.remove('hidden');
       }
 
@@ -1778,9 +1874,9 @@
       }
 
       if (state.showSavedOnly) {
-        savedBtn.className = 'relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-rose-300 bg-rose-50 text-rose-600 transition cursor-pointer';
+        savedBtn.className = 'tap-target relative inline-flex items-center justify-center rounded-xl bg-rose-50 text-rose-700 transition cursor-pointer';
       } else {
-        savedBtn.className = 'relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
+        savedBtn.className = 'tap-target relative inline-flex items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 transition cursor-pointer';
       }
 
       const bagCountEl = document.getElementById('bagCount');
@@ -1940,11 +2036,11 @@
 
                 <!-- Store Badge -->
                 <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm ${storeClasses}">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border shadow-sm ${storeClasses}">
                     ${escapeHtml(deal.store)}
                   </span>
                   ${offerCount > 1 ? `
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/95 text-slate-700 border border-slate-200 shadow-sm tabular-nums">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/95 text-slate-700 border border-slate-200 shadow-sm tabular-nums">
                       ${offerCount} stores
                     </span>
                   ` : ''}
@@ -1955,16 +2051,16 @@
                   type="button"
                   data-save-id="${escapeHtml(deal.id)}"
                   aria-label="${isSaved ? 'Remove from wishlist' : 'Save to wishlist'}"
-                  class="save-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur border border-slate-200/80 flex items-center justify-center shadow-sm transition cursor-pointer ${
-                    isSaved ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500'
+                  class="save-btn tap-target absolute top-2 right-2 rounded-xl bg-white/90 backdrop-blur border border-slate-200/80 flex items-center justify-center shadow-sm transition cursor-pointer ${
+                    isSaved ? 'is-saved text-rose-600' : 'text-slate-600 hover:text-rose-600'
                   }"
                 >
-                  <i data-lucide="heart" class="w-4 h-4 ${isSaved ? 'fill-rose-500' : ''}"></i>
+                  <i data-lucide="heart" class="heart-icon w-[18px] h-[18px] ${isSaved ? 'fill-rose-600' : ''}"></i>
                 </button>
 
                 <!-- Discount Badge -->
                 ${disc >= 5 ? `
-                  <span class="absolute bottom-3 left-3 inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shadow-sm tabular-nums">
+                  <span class="absolute bottom-3 left-3 inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-700 text-white text-[11px] font-bold shadow-sm tabular-nums">
                     ${disc}% OFF
                   </span>
                 ` : ''}
@@ -2013,8 +2109,8 @@
                   <div>
                     <div class="text-lg font-extrabold text-slate-900 leading-none tabular-nums">${formatINR(deal.price)}</div>
                     ${deal.mrp > deal.price && deal.price > 0 ? `
-                      <div class="flex items-center gap-1.5 mt-1"><span class="text-[11px] text-slate-400 line-through tabular-nums">${formatINR(deal.mrp)}</span><span class="text-[10px] text-slate-400">• #Ad</span></div>
-                    ` : `<div class="text-[11px] text-slate-400 mt-1">Live store price • #Ad</div>`}
+                      <div class="flex items-center gap-1.5 mt-1"><span class="text-[11px] text-slate-500 line-through tabular-nums">${formatINR(deal.mrp)}</span><span class="text-[11px] text-slate-500">• #Ad</span></div>
+                    ` : `<div class="text-[11px] text-slate-500 mt-1">Live store price • #Ad</div>`}
                   </div>
 
                   <div class="flex items-center gap-1.5">
@@ -2023,9 +2119,9 @@
                       data-bag-id="${escapeHtml(deal.id)}"
                       title="${inBag ? 'Remove from Deal Bag' : 'Add to Deal Bag'}"
                       aria-label="${inBag ? 'Remove from Deal Bag' : 'Add to Deal Bag'}"
-                      class="p-2 rounded-xl border transition cursor-pointer ${
+                      class="tap-target inline-flex items-center justify-center rounded-xl border transition cursor-pointer ${
                         inBag
-                          ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
                           : 'border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 text-slate-600'
                       }"
                     >
@@ -2036,7 +2132,8 @@
                       data-share-url="${escapeHtml(safeUrl)}"
                       data-share-title="${escapeHtml(deal.title)}"
                       title="Copy deal link"
-                      class="share-btn p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition cursor-pointer"
+                      aria-label="Copy deal link"
+                      class="share-btn tap-target inline-flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 transition cursor-pointer"
                     >
                       <i data-lucide="share-2" class="w-4 h-4"></i>
                     </button>
@@ -2044,7 +2141,7 @@
                       href="${escapeHtml(safeUrl)}"
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition whitespace-nowrap"
+                      class="min-h-[44px] inline-flex items-center justify-center gap-1 px-3 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition whitespace-nowrap"
                     >
                       <span>Check Price</span>
                       <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
@@ -2058,9 +2155,7 @@
         wireBrokenImageFallbacks(grid);
       }
 
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
+      refreshIcons();
     }
 
     function renderAll() {
@@ -2114,26 +2209,26 @@
           <div class="px-3.5 py-2.5 flex items-center justify-between gap-3 ${isLowest ? 'bg-emerald-50/50' : 'bg-white'}">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${escapeHtml(st)}</span>
-                ${isLowest ? '<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold uppercase tracking-wide">Lowest</span>' : ''}
-                ${delta > 0 ? `<span class="text-[10px] font-semibold text-slate-500 tabular-nums">+${formatINR(delta)}</span>` : ''}
+                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${badgeCls}">${escapeHtml(st)}</span>
+                ${isLowest ? '<span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-wide">Lowest</span>' : ''}
+                ${delta > 0 ? `<span class="text-[11px] font-semibold text-slate-600 tabular-nums">+${formatINR(delta)}</span>` : ''}
               </div>
-              <div class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHtml(noteParts.join(' • '))}</div>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(noteParts.join(' • '))}</div>
             </div>
             <div class="flex items-center gap-2.5 shrink-0">
               <div class="text-right">
                 ${positiveNum(offer.price) > 0
                   ? `<div class="text-sm font-extrabold text-slate-900 tabular-nums">${escapeHtml(formatINR(offer.price))}</div>`
-                  : `<div class="text-[11px] font-semibold text-slate-400">Compare live</div>`
+                  : `<div class="text-[11px] font-semibold text-slate-500">Compare live</div>`
                 }
               </div>
               <a
                 href="${escapeHtml(offer.url)}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap ${
+                class="min-h-[44px] inline-flex items-center justify-center gap-1 px-3 rounded-xl text-xs font-bold transition whitespace-nowrap ${
                   isLowest
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
                     : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
                 }"
               >
@@ -2151,21 +2246,12 @@
       const points = normalizePriceHistory(history);
       if (points.length < 2) {
         const single = points[0];
-        return `
-          <div class="rounded-lg bg-white border border-dashed border-slate-200 px-3 py-3.5 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-slate-700">Price tracking just started</div>
-              <div class="text-[11px] text-slate-500 mt-0.5">
-                ${single
-                  ? `1 snapshot recorded (${escapeHtml(formatINR(single.price))}). Chart appears after 2+ Supabase snapshots.`
-                  : 'Fewer than 2 price snapshots recorded yet. Run supabase/schema_stub.sql to track history.'}
-              </div>
-            </div>
-            <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center shrink-0">
-              <i data-lucide="activity" class="w-4 h-4"></i>
-            </div>
-          </div>
-        `;
+        const baselinePrice = single ? formatINR(single.price) : (positiveNum(currentPrice) > 0 ? formatINR(currentPrice) : '');
+        const baselineDate = single && single.recorded_at ? ` (${single.recorded_at.slice(0, 10)})` : '';
+        const text = baselinePrice
+          ? `Baseline ${baselinePrice}${baselineDate} — trend line appears after the next price snapshot.`
+          : 'No price snapshots recorded yet — trend line appears after 2 checks.';
+        return `<p class="text-xs text-slate-600 tabular-nums py-0.5">${escapeHtml(text)}</p>`;
       }
 
       const W = 360;
@@ -2235,15 +2321,15 @@
 
         statsEl.innerHTML = `
           <div class="rounded-lg bg-white border border-slate-200 py-1.5 px-2">
-            <div class="text-[9px] font-bold uppercase text-slate-400">Low</div>
+            <div class="text-[10px] font-bold uppercase text-slate-500">Low</div>
             <div class="text-xs font-extrabold text-emerald-700 tabular-nums">${escapeHtml(formatINR(low))}</div>
           </div>
           <div class="rounded-lg bg-white border border-slate-200 py-1.5 px-2">
-            <div class="text-[9px] font-bold uppercase text-slate-400">High</div>
+            <div class="text-[10px] font-bold uppercase text-slate-500">High</div>
             <div class="text-xs font-extrabold text-slate-700 tabular-nums">${escapeHtml(formatINR(high))}</div>
           </div>
           <div class="rounded-lg bg-white border border-slate-200 py-1.5 px-2">
-            <div class="text-[9px] font-bold uppercase text-slate-400">vs Peak</div>
+            <div class="text-[10px] font-bold uppercase text-slate-500">vs Peak</div>
             <div class="text-xs font-extrabold ${diff > 0 ? 'text-emerald-700' : 'text-slate-600'} tabular-nums">${diff > 0 ? `-${escapeHtml(formatINR(diff))}` : 'At peak'}</div>
           </div>
         `;
@@ -2263,9 +2349,7 @@
         listEl.classList.add('hidden');
       }
 
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
+      refreshIcons();
     }
 
     /* Deal Detail / Deep-Link Spotlight Modal */
@@ -2286,17 +2370,17 @@
       const mediaEl = document.getElementById('dealModalMedia');
 
       storeBadge.textContent = deal.store;
-      storeBadge.className = `inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border shadow-sm ${getStoreBadgeClasses(deal.store)}`;
+      storeBadge.className = `inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${getStoreBadgeClasses(deal.store)}`;
       document.getElementById('dealModalCategory').textContent = deal.category || 'Deals';
 
       const stock = getStockBadgeInfo(deal.stockStatus);
       const stockMarkup = `<span class="w-1.5 h-1.5 rounded-full ${stock.dot}"></span><span>${escapeHtml(stock.label)}</span>`;
       if (stockBadge) {
-        stockBadge.className = `hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${stock.cls}`;
+        stockBadge.className = `hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium border ${stock.cls}`;
         stockBadge.innerHTML = stockMarkup;
       }
       if (stockInline) {
-        stockInline.className = `inline-flex sm:hidden items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${stock.cls}`;
+        stockInline.className = `inline-flex sm:hidden items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium border ${stock.cls}`;
         stockInline.innerHTML = stockMarkup;
       }
       if (lastCheckedEl) {
@@ -2376,9 +2460,7 @@
       updateDealModalSaveButton(deal.id);
       updateDealModalBagButton(deal.id);
       modal.classList.remove('hidden');
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
+      refreshIcons();
       document.getElementById('closeDealModalBtn').focus();
 
       // Hydrate live Supabase price_history snapshots asynchronously
@@ -2395,12 +2477,10 @@
       const btn = document.getElementById('dealModalSaveBtn');
       const isSaved = state.savedIds.has(dealId);
       btn.className = isSaved
-        ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-300 bg-rose-50 text-rose-600 text-xs font-semibold transition cursor-pointer'
-        : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition cursor-pointer';
-      btn.innerHTML = `<i data-lucide="heart" class="w-4 h-4 ${isSaved ? 'fill-rose-500' : ''}"></i><span>${isSaved ? 'Saved' : 'Save'}</span>`;
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
+        ? 'save-btn is-saved min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 text-xs font-semibold transition cursor-pointer'
+        : 'save-btn min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer';
+      btn.innerHTML = `<i data-lucide="heart" class="heart-icon w-4 h-4 ${isSaved ? 'fill-rose-600' : ''}"></i><span>${isSaved ? 'Saved' : 'Save'}</span>`;
+      refreshIcons();
     }
 
     function updateDealModalBagButton(dealId) {
@@ -2408,12 +2488,10 @@
       if (!btn) return;
       const inBag = state.bagIds.has(dealId);
       btn.className = inBag
-        ? 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-600 bg-emerald-600 text-white text-xs font-bold transition cursor-pointer'
-        : 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition cursor-pointer';
+        ? 'min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl border border-emerald-700 bg-emerald-700 text-white text-xs font-bold transition cursor-pointer'
+        : 'min-h-[44px] inline-flex items-center gap-1.5 px-3.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition cursor-pointer';
       btn.innerHTML = `<i data-lucide="${inBag ? 'check' : 'shopping-bag'}" class="w-4 h-4"></i><span>${inBag ? 'In Bag' : 'Add to Bag'}</span>`;
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
+      refreshIcons();
     }
 
     function closeDealModal() {
@@ -2461,11 +2539,11 @@
 
       const isBag = state.drawerTab === 'bag';
       tabBag.className = isBag
-        ? 'flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-900 bg-slate-900 text-white transition cursor-pointer'
-        : 'flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer';
+        ? 'flex-1 min-h-[44px] px-3 rounded-xl text-xs font-bold border border-slate-900 bg-slate-900 text-white transition cursor-pointer'
+        : 'flex-1 min-h-[44px] px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
       tabSaved.className = !isBag
-        ? 'flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-rose-600 bg-rose-600 text-white transition cursor-pointer'
-        : 'flex-1 px-3 py-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition cursor-pointer';
+        ? 'flex-1 min-h-[44px] px-3 rounded-xl text-xs font-bold border border-rose-700 bg-rose-700 text-white transition cursor-pointer'
+        : 'flex-1 min-h-[44px] px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition cursor-pointer';
 
       const items = isBag ? bagDeals : savedDeals;
       if (items.length === 0) {
@@ -2498,20 +2576,20 @@
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-2">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${getStoreBadgeClasses(deal.store)}">${escapeHtml(deal.store)}</span>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${getStoreBadgeClasses(deal.store)}">${escapeHtml(deal.store)}</span>
                     <button
                       type="button"
                       data-drawer-remove-id="${escapeHtml(deal.id)}"
                       aria-label="Remove item"
-                      class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                      class="tap-target -my-2 -mr-2 inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition cursor-pointer"
                     >
-                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
                     </button>
                   </div>
                   <h3 data-drawer-open-deal="${escapeHtml(deal.id)}" class="text-xs font-bold text-slate-900 line-clamp-2 mt-1 cursor-pointer hover:text-emerald-700">${escapeHtml(deal.title)}</h3>
                   <div class="flex items-baseline gap-1.5 mt-1">
                     <span class="text-sm font-extrabold text-slate-900 tabular-nums">${escapeHtml(formatINR(deal.price))}</span>
-                    ${deal.mrp > deal.price ? `<span class="text-[11px] text-slate-400 line-through tabular-nums">${escapeHtml(formatINR(deal.mrp))}</span>` : ''}
+                    ${deal.mrp > deal.price ? `<span class="text-[11px] text-slate-500 line-through tabular-nums">${escapeHtml(formatINR(deal.mrp))}</span>` : ''}
                     ${disc >= 5 ? `<span class="text-[10px] font-bold text-emerald-700 tabular-nums">${disc}% OFF</span>` : ''}
                   </div>
                 </div>
@@ -2521,7 +2599,7 @@
                   href="${escapeHtml(safeUrl)}"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-[11px] font-bold transition truncate"
+                  class="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1 px-3 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold transition truncate"
                   title="${escapeHtml(safeUrl)}"
                 >
                   <span class="truncate">Open on ${escapeHtml(host || deal.store)}</span>
@@ -2531,7 +2609,7 @@
                   <button
                     type="button"
                     data-drawer-move-bag="${escapeHtml(deal.id)}"
-                    class="px-2.5 py-2 rounded-xl border text-[11px] font-bold transition cursor-pointer shrink-0 ${
+                    class="min-h-[44px] px-3 rounded-xl border text-xs font-bold transition cursor-pointer shrink-0 ${
                       inBag
                         ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                         : 'border-slate-200 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-slate-700'
@@ -2558,9 +2636,7 @@
         }
       }
 
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons();
-      }
+      refreshIcons();
     }
 
     function toggleSavedDeal(id) {
