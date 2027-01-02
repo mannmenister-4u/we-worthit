@@ -338,6 +338,13 @@ def main() -> int:
     )
     parser.add_argument("--channels", type=str, help="Comma-separated Telegram channel usernames (used with --scrape).")
     parser.add_argument("--per-channel", type=int, default=8, help="Max items to inspect per channel (used with --scrape).")
+    parser.add_argument(
+        "--source",
+        type=str,
+        default="auto",
+        choices=("auto", "t.me", "direct", "telegram.me", "telegram.dog", "mirror", "proxy"),
+        help="Telegram preview host strategy for --scrape (default: auto fallback).",
+    )
     parser.add_argument("--no-resolve", action="store_true", help="Skip HTTP shortlink expansion (used with --scrape).")
     parser.add_argument("--no-dedup", action="store_true", help="Skip Supabase dedup check (used with --scrape).")
     parser.add_argument("--match", type=str, help="Filter deals whose title contains this text.")
@@ -363,6 +370,7 @@ def main() -> int:
                 per_channel=args.per_channel,
                 resolve_shortlinks=not args.no_resolve,
                 dedup_supabase=not args.no_dedup,
+                source=args.source,
             )
         except Exception as exc:
             print(f"Error scraping live deals: {exc}", file=sys.stderr)

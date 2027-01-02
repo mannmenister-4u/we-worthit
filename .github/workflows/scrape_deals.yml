@@ -1,0 +1,103 @@
+name: Scrape Fresh Deals
+
+on:
+  schedule:
+    # Daily dry-run check at 09:00 IST (03:30 UTC) — never writes to Supabase on schedule
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run mode (dry-run previews only; save inserts status='pending' rows into Supabase)"
+        required: true
+        type: choice
+        default: "dry-run"
+        options:
+          - dry-run
+          - save
+      channels:
+        description: "Optional comma-separated Telegram channels (no @). Leave blank for default list."
+        required: false
+        type: string
+        default: ""
+      per_channel:
+        description: "Max items to inspect per channel"
+        required: false
+        type: string
+        default: "8"
+      source:
+        description: "Preview host strategy"
+        required: false
+        type: choice
+        default: "auto"
+        options:
+          - auto
+          - t.me
+          - telegram.me
+          - telegram.dog
+          - mirror
+          - proxy
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scrape-deals
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pipeline
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install scraper dependencies
+        run: python3 -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Run live Telegram deal scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          TELEGRAM_MIRROR_BASE: ${{ secrets.TELEGRAM_MIRROR_BASE }}
+          SCRAPE_PROXY_URL: ${{ secrets.SCRAPE_PROXY_URL }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_CHANNELS: ${{ inputs.channels }}
+          INPUT_PER_CHANNEL: ${{ inputs.per_channel }}
+          INPUT_SOURCE: ${{ inputs.source }}
+        run: |
+          ARGS=(--per-channel "${INPUT_PER_CHANNEL:-8}" --source "${INPUT_SOURCE:-auto}")
+          if [ -n "$INPUT_CHANNELS" ]; then
+            ARGS+=(--channels "$INPUT_CHANNELS")
+          fi
+
+          # --save is strictly gated to manual workflow_dispatch runs with mode=save.
+          # Never posts to Telegram.
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$INPUT_MODE" = "save" ]; then
+            if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+              echo "ERROR: SUPABASE_URL and SUPABASE_KEY GitHub Secrets are required for mode=save."
+              exit 1
+            fi
+            ARGS+=(--save)
+          else
+            ARGS+=(--dry-run)
+          fi
+
+          python3 scrape_deals.py "${ARGS[@]}"
+
+      - name: Upload pending queue artifact (when saved)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'save' && hashFiles('pipeline/output/pending_queue.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pending-queue-${{ github.run_id }}
+          path: pipeline/output/pending_queue.json
+          retention-days: 7
