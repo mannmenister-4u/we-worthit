@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 import requests
 
@@ -33,10 +33,13 @@ from config import (
     AMAZON_TAG,
     PENDING_QUEUE_JSON,
     SCRAPE_CHANNELS,
+    SCRAPE_PROXY_URL,
     SUPABASE_ANON_KEY,
     SUPABASE_KEY,
     SUPABASE_TABLE,
     SUPABASE_URL,
+    TELEGRAM_MIRROR_BASE,
+    TELEGRAM_PREVIEW_HOSTS,
     _resolve_redirect,
     append_utm_params,
     build_amazon_search_url,
@@ -389,22 +392,136 @@ def _pick_title_line(lines: list[str]) -> str:
     return ""
 
 
+SOURCE_CHOICES = ("auto", "t.me", "direct", "telegram.me", "telegram.dog", "mirror", "proxy")
+
+
+def _normalize_mirror_url(mirror_base: str, channel: str) -> str:
+    base = (mirror_base or "").strip().rstrip("/")
+    if not base:
+        return ""
+    if base.endswith("/s"):
+        return f"{base}/{channel}"
+    return f"{base}/s/{channel}"
+
+
+def _build_preview_candidates(
+    channel: str,
+    source: str = "auto",
+    mirror_base: str = TELEGRAM_MIRROR_BASE,
+    proxy_url: str = SCRAPE_PROXY_URL,
+) -> list[tuple[str, str, Optional[dict[str, str]]]]:
+    """Return ordered (label, request_url, proxies) candidates without disabling SSL verification."""
+    ch = channel.strip().lstrip("@")
+    src = (source or "auto").strip().lower()
+    mirror_url = _normalize_mirror_url(mirror_base, ch)
+    direct_url = f"https://t.me/s/{ch}"
+
+    def _proxy_candidate(target_url: str) -> tuple[str, str, Optional[dict[str, str]]]:
+        p = (proxy_url or "").strip()
+        if "{url}" in p:
+            formatted = p.format(url=quote(target_url, safe=""))
+            host = urlparse(formatted).netloc or "proxy"
+            return f"proxy:{host}", formatted, None
+        host = urlparse(p).netloc or "proxy"
+        return f"proxy:{host}", target_url, {"http": p, "https": p}
+
+    if src in {"t.me", "direct"}:
+        return [("t.me", direct_url, None)]
+    if src == "telegram.me":
+        return [("telegram.me", f"https://telegram.me/s/{ch}", None)]
+    if src == "telegram.dog":
+        return [("telegram.dog", f"https://telegram.dog/s/{ch}", None)]
+    if src == "mirror":
+        if not mirror_url:
+            raise ValueError("TELEGRAM_MIRROR_BASE is not set (use .env or --mirror-base).")
+        host = urlparse(mirror_url).netloc or "mirror"
+        return [(f"mirror:{host}", mirror_url, None)]
+    if src == "proxy":
+        if not (proxy_url or "").strip():
+            raise ValueError("SCRAPE_PROXY_URL is not set (use .env or --proxy-url).")
+        return [_proxy_candidate(direct_url)]
+
+    # Default: auto fallback across official alternate hosts, then configured mirror, then proxy
+    candidates: list[tuple[str, str, Optional[dict[str, str]]]] = [
+        (urlparse(base).netloc, f"{base.rstrip('/')}/s/{ch}", None) for base in TELEGRAM_PREVIEW_HOSTS
+    ]
+    if mirror_url:
+        host = urlparse(mirror_url).netloc or "mirror"
+        candidates.append((f"mirror:{host}", mirror_url, None))
+    if (proxy_url or "").strip():
+        candidates.append(_proxy_candidate(direct_url))
+    return candidates
+
+
+def _fetch_preview_html(
+    channel: str,
+    source: str = "auto",
+    mirror_base: str = TELEGRAM_MIRROR_BASE,
+    proxy_url: str = SCRAPE_PROXY_URL,
+    timeout: float = 15.0,
+) -> tuple[str, str]:
+    """Fetch public Telegram preview HTML using ordered fallbacks with strict SSL (verify=True).
+
+    Returns (html_text, preview_host_label).
+    """
+    candidates = _build_preview_candidates(
+        channel=channel,
+        source=source,
+        mirror_base=mirror_base,
+        proxy_url=proxy_url,
+    )
+    errors: list[str] = []
+
+    for label, target_url, proxies in candidates:
+        try:
+            resp = requests.get(
+                target_url,
+                timeout=timeout,
+                headers={"User-Agent": USER_AGENT},
+                proxies=proxies,
+                verify=True,
+            )
+            resp.raise_for_status()
+            return resp.text, label
+        except requests.exceptions.SSLError as exc:
+            errors.append(f"{label} (SSL error: {exc})")
+        except requests.exceptions.HTTPError as exc:
+            code = exc.response.status_code if exc.response is not None else "?"
+            errors.append(f"{label} (HTTP {code})")
+            # Retry on ISP blocks / rate limits / server errors; surface 404 directly
+            if code not in {403, 429, 451} and not (isinstance(code, int) and code >= 500):
+                raise
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
+            errors.append(f"{label} ({type(exc).__name__}: {exc})")
+
+    raise RuntimeError(
+        f"All preview hosts failed for @{channel.strip().lstrip('@')}: " + " | ".join(errors)
+    )
+
+
 def fetch_channel_deals(
     channel: str,
     limit: int = 10,
     timeout: float = 15.0,
+    source: str = "auto",
+    mirror_base: str = TELEGRAM_MIRROR_BASE,
+    proxy_url: str = SCRAPE_PROXY_URL,
 ) -> list[dict[str, Any]]:
-    """Fetch and parse raw deal candidates from a public `https://t.me/s/<channel>` page."""
+    """Fetch and parse raw deal candidates from a public Telegram web preview."""
     if BeautifulSoup is None:
         raise RuntimeError(
             "beautifulsoup4 is required for scrape_deals.py. Install it with: pip install beautifulsoup4"
         )
     ch = channel.strip().lstrip("@")
-    url = f"https://t.me/s/{ch}"
-    resp = requests.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
-    resp.raise_for_status()
+    html_text, preview_host = _fetch_preview_html(
+        channel=ch,
+        source=source,
+        mirror_base=mirror_base,
+        proxy_url=proxy_url,
+        timeout=timeout,
+    )
 
-    soup = BeautifulSoup(resp.text, "html.parser")
+    soup = BeautifulSoup(html_text, "html.parser")
     og_img_el = soup.select_one('meta[property="og:image"]')
     og_image = clean_optional_url(og_img_el.get("content")) if og_img_el else ""
     if og_image and "telegram.org/img" in og_image:
@@ -437,6 +554,7 @@ def fetch_channel_deals(
 
         extracted = _extract_items_from_post(raw_text, links, image_url, ch, post_id)
         for item in extracted:
+            item["preview_host"] = preview_host
             raw_items.append(item)
             if len(raw_items) >= limit:
                 return raw_items
@@ -476,6 +594,9 @@ def scrape_channels(
     per_channel: int = 8,
     resolve_shortlinks: bool = True,
     dedup_supabase: bool = True,
+    source: str = "auto",
+    mirror_base: str = TELEGRAM_MIRROR_BASE,
+    proxy_url: str = SCRAPE_PROXY_URL,
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
     """Scrape configured public Telegram channels and return (fresh_deals, skipped)."""
     targets = channels if channels else SCRAPE_CHANNELS
@@ -494,7 +615,13 @@ def scrape_channels(
 
     for ch in targets:
         try:
-            raw_items = fetch_channel_deals(ch, limit=per_channel)
+            raw_items = fetch_channel_deals(
+                ch,
+                limit=per_channel,
+                source=source,
+                mirror_base=mirror_base,
+                proxy_url=proxy_url,
+            )
             if not raw_items:
                 skipped.append({"title": f"@{ch}", "reason": "no public web preview deals found"})
                 continue
@@ -561,6 +688,7 @@ def scrape_channels(
                 "image_url": item["image_url"] or "",
                 "source_channel": item["source_channel"],
                 "source_post": item["source_post"],
+                "preview_host": item.get("preview_host", ""),
                 "status": "pending",
                 "created_at": now_iso,
             }
@@ -665,7 +793,7 @@ def _print_report(
         mrp_part = f" / MRP {format_inr(d['mrp'])} ({d['discount_pct']}% OFF)" if d["mrp"] > d["price"] else ""
         ek_flag = " [NEEDS EARNKARO CONVERT]" if d["needs_earnkaro_convert"] else ""
         print(f"{i}. [{d['primary_store']}] {d['title']} — {format_inr(d['price'])}{mrp_part}{ek_flag}")
-        print(f"   Channel: {d['source_channel']} | Network: {d['source_network']} | Image: {'YES' if d['image_url'] else 'none'}")
+        print(f"   Channel: {d['source_channel']} ({d.get('preview_host') or 't.me'}) | Network: {d['source_network']} | Image: {'YES' if d['image_url'] else 'none'}")
         print(f"   Primary URL: {d['primary_url']}")
         if d["primary_store"] == "Amazon":
             print(f"   Amazon.in ({d['amazon_link_mode']}): {d['amazon_url']}")
@@ -690,6 +818,25 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Scrape fresh deals from public Telegram web previews.")
     parser.add_argument("--channels", type=str, help="Comma-separated channel usernames (no @).")
     parser.add_argument("--per-channel", type=int, default=8, help="Max raw items to inspect per channel.")
+    parser.add_argument(
+        "--source",
+        type=str,
+        default="auto",
+        choices=SOURCE_CHOICES,
+        help="Telegram preview host strategy (default: auto fallback across t.me -> telegram.me -> telegram.dog -> mirror -> proxy).",
+    )
+    parser.add_argument(
+        "--mirror-base",
+        type=str,
+        default=TELEGRAM_MIRROR_BASE,
+        help="Optional mirror base URL (defaults to TELEGRAM_MIRROR_BASE in .env).",
+    )
+    parser.add_argument(
+        "--proxy-url",
+        type=str,
+        default=SCRAPE_PROXY_URL,
+        help="Optional HTTP/HTTPS/SOCKS proxy URL or {url} template (defaults to SCRAPE_PROXY_URL in .env).",
+    )
     parser.add_argument("--no-resolve", action="store_true", help="Skip expanding shortlinks over HTTP.")
     parser.add_argument("--no-dedup", action="store_true", help="Skip Supabase duplicate check.")
     parser.add_argument("--output", type=Path, default=PENDING_QUEUE_JSON, help="Path to write pending queue JSON.")
@@ -704,6 +851,9 @@ def main() -> int:
             per_channel=args.per_channel,
             resolve_shortlinks=not args.no_resolve,
             dedup_supabase=not args.no_dedup,
+            source=args.source,
+            mirror_base=args.mirror_base,
+            proxy_url=args.proxy_url,
         )
     except Exception as exc:
         print(f"Scraper error: {exc}", file=sys.stderr)

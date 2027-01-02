@@ -65,6 +65,9 @@ _raw_channels = os.getenv(
     "realearnkaro,amazonindiaassociates,flipkartloots,dealzonloot",
 )
 SCRAPE_CHANNELS = [c.strip().lstrip("@") for c in _raw_channels.split(",") if c.strip()]
+TELEGRAM_PREVIEW_HOSTS = ("https://t.me", "https://telegram.me", "https://telegram.dog")
+TELEGRAM_MIRROR_BASE = os.getenv("TELEGRAM_MIRROR_BASE", "").strip().rstrip("/")
+SCRAPE_PROXY_URL = os.getenv("SCRAPE_PROXY_URL", "").strip()
 
 # Known third-party affiliate/shortener domains that must NOT be reposted blindly as ours
 FOREIGN_AFFILIATE_DOMAINS = (
