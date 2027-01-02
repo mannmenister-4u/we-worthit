@@ -1,0 +1,26 @@
+# Secrets (never commit real tokens or keys)
+.env
+*.env
+*.secret
+!.env.example
+!pipeline/.env.example
+
+# Python artifacts & virtual environments
+**/__pycache__/
+**/.venv/
+**/venv/
+*.py[cod]
+*.egg-info/
+
+# Pipeline generated outputs & local state
+pipeline/output/
+pipeline/state/
+pipeline/assets/cache/
+
+# Reels rendered media artifacts
+reels/renders/*.mp4
+reels/renders/*.png
+
+# OS noise
+.DS_Store
+Thumbs.db
